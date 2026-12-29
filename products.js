@@ -23,6 +23,19 @@
     img.src = img.dataset.src;
   }
 
+  // 첫 화면이 다 뜬 뒤 한가할 때 나머지 그림을 둘씩 미리 받는다 — 메뉴로 건너뛰어도 빈 칸이 보이지 않게.
+  function warm() {
+    const img = pending.values().next().value;
+    if (!img) return;
+    const next = () => setTimeout(warm, 60);
+    img.addEventListener('load', next, {once: true});
+    img.addEventListener('error', next, {once: true});
+    loadPicture(img);
+  }
+  if (!(navigator.connection && navigator.connection.saveData)) {
+    addEventListener('load', () => setTimeout(() => { warm(); warm(); }, 900), {once: true});
+  }
+
   function closeMenu() {
     menu.classList.remove('open');
     menuButton.setAttribute('aria-expanded', 'false');
@@ -83,8 +96,10 @@
       }
       if (loading) return;
       if (!video.src) return attach();
-      if (video.paused) video.play().catch(() => {
-        if (visible && !viewer.open && !document.hidden && video.paused) paused = true;
+      if (video.paused) video.play().catch(error => {
+        // 빠르게 지나쳐 끊긴 재생(AbortError)은 다시 틀고, 브라우저가 막은 재생만 멈춤으로 둔다.
+        if (error && error.name === 'NotAllowedError') paused = true;
+        else if (visible && !paused) setTimeout(sync, 150);
         controls();
       });
     }
@@ -129,13 +144,19 @@
       return r.top <= line && r.bottom > line;
     });
     const id = chapter ? chapter.id : null;
-    const inView = clips.map(({box}) => {
+    // 한 번에 하나만 튼다 — 화면 가운데에 가장 가까운 영상.
+    const middle = (top + innerHeight) / 2;
+    let best = -1;
+    let gap = Infinity;
+    clips.forEach(({box}, i) => {
       const r = box.getBoundingClientRect();
-      return r.bottom > top && r.top < innerHeight;
+      const away = Math.abs((r.top + r.bottom) / 2 - middle);
+      if (r.bottom > top + r.height * .4 && r.top < innerHeight - r.height * .4 && away < gap) { best = i; gap = away; }
     });
+    const inView = clips.map((_, i) => i === best);
     const near = [...pending].filter(img => {
       const r = img.getBoundingClientRect();
-      return r.bottom >= top - 520 && r.top < innerHeight + 520;
+      return r.bottom >= top - 900 && r.top < innerHeight + 900;
     });
     // 첫 장면을 넘긴 뒤에는 메뉴와 국장 제목 사이에 색 띠가 남지 않는다.
     const join = Math.min(1, Math.max(0, (first.getBoundingClientRect().top - top) / 80));
