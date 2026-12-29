@@ -213,7 +213,7 @@
       if (isFilm) {
         film.muted = !isTrailer;
         film.loop = !isTrailer;
-        film.poster = isTrailer ? 'lg-trailer.webp?v=1230e' : link.querySelector('img').currentSrc;
+        film.poster = isTrailer ? 'lg-trailer.webp?v=1230e' : link.querySelector('img').currentSrc || link.querySelector('img').dataset.src;
         film.src = link.href;
         film.play().catch(() => {
           if (!viewer.open || film.hidden) return;
