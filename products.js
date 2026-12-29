@@ -207,7 +207,7 @@
       viewport();
       if (isFilm) {
         film.muted = false;
-        film.poster = 'lg-trailer.webp';
+        film.poster = 'lg-trailer.webp?v=1230e';
         film.src = link.href;
         film.play().catch(() => {
           if (!viewer.open || film.hidden) return;
