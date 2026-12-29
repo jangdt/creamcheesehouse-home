@@ -144,16 +144,19 @@
       return r.top <= line && r.bottom > line;
     });
     const id = chapter ? chapter.id : null;
-    // 한 번에 하나만 튼다 — 화면 가운데에 가장 가까운 영상.
+    // 한 번에 하나만 튼다 — 화면 가운데에 가장 가까운 영상. 04의 네 장은 한 묶음이라 함께 튼다.
     const middle = (top + innerHeight) / 2;
     let best = -1;
     let gap = Infinity;
+    const shown = [];
     clips.forEach(({box}, i) => {
       const r = box.getBoundingClientRect();
+      shown[i] = r.bottom > top + r.height * .4 && r.top < innerHeight - r.height * .4;
       const away = Math.abs((r.top + r.bottom) / 2 - middle);
-      if (r.bottom > top + r.height * .4 && r.top < innerHeight - r.height * .4 && away < gap) { best = i; gap = away; }
+      if (shown[i] && away < gap) { best = i; gap = away; }
     });
-    const inView = clips.map((_, i) => i === best);
+    const group = best < 0 ? null : clips[best].box.closest('.gallery');
+    const inView = clips.map(({box}, i) => i === best || (group !== null && shown[i] && group.contains(box)));
     const near = [...pending].filter(img => {
       const r = img.getBoundingClientRect();
       return r.bottom >= top - 900 && r.top < innerHeight + 900;
@@ -198,16 +201,19 @@
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const isFilm = link.classList.contains('trailer');
+      const isTrailer = link.classList.contains('trailer');
+      const isFilm = isTrailer || link.closest('.clip') !== null;
       still.hidden = isFilm;
       film.hidden = !isFilm;
-      viewer.setAttribute('aria-label', isFilm ? film.getAttribute('aria-label') : still.alt);
+      viewer.setAttribute('aria-label', isTrailer ? '나는 군단이다! 홍보 영상' : '게임 화면');
+      film.setAttribute('aria-label', viewer.getAttribute('aria-label'));
       if (!isFilm) still.src = link.href;
       viewer.showModal();
       viewport();
       if (isFilm) {
-        film.muted = false;
-        film.poster = 'lg-trailer.webp?v=1230e';
+        film.muted = !isTrailer;
+        film.loop = !isTrailer;
+        film.poster = isTrailer ? 'lg-trailer.webp?v=1230e' : link.querySelector('img').currentSrc;
         film.src = link.href;
         film.play().catch(() => {
           if (!viewer.open || film.hidden) return;

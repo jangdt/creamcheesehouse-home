@@ -112,12 +112,13 @@ main, .foot { font-family: var(--head); font-weight: 700; word-break: keep-all; 
   mask-image: linear-gradient(90deg, transparent, #000 42%, #000 82%, transparent), linear-gradient(#000 62%, transparent); mask-composite: intersect; }
 .c-od h2 { margin-top: .5em; }
 .gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.gallery a { display: block; overflow: hidden; border-radius: var(--round); aspect-ratio: 3 / 4; cursor: zoom-in; }
-.gallery img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--battle); }
-.gallery a:nth-child(1) { --battle: 72%; }
-.gallery a:nth-child(2) { --battle: 66%; }
-.gallery a:nth-child(3) { --battle: 24%; }
-.gallery a:nth-child(4) { --battle: 42%; }
+.gallery .clip { position: relative; overflow: hidden; border-radius: var(--round); aspect-ratio: 3 / 4; }
+.gallery a { display: block; height: 100%; cursor: zoom-in; }
+.gallery img, .gallery video { display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% var(--battle); }
+.gallery .clip:nth-child(1) { --battle: 52%; }
+.gallery .clip:nth-child(2) { --battle: 66%; }
+.gallery .clip:nth-child(3) { --battle: 24%; }
+.gallery .clip:nth-child(4) { --battle: 42%; }
 
 /* 회사 소개 — 가로로 펼친 연혁(예전 사이트 구성) */
 .about { background: #fffaec; }
