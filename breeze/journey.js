@@ -54,8 +54,7 @@
   }
   let gl,
     pr,
-    loc = {},
-    focal = 0;
+    loc = {};
   function initGL() {
     gl = layer.getContext("webgl2", {
       alpha: false,
@@ -835,8 +834,7 @@
     else if (t < 8.55) run(t, tm);
     else if (t < 13.52) threshold(t, tm);
     else {
-      let f = abs(focal);
-      shot(3, t, tm, 1 + f * 1.01, 836 + focal * 414, 470.5 - f * 94);
+      shot(3, t, tm);
       roomEffects(tm);
       ctx.restore();
       if (t < 13.96) insideCats(t);
@@ -870,15 +868,12 @@
   const slogan = el(".slogan"),
     studioLine = el("#studio-line"),
     choices = el("#choices"),
-    story = el(".story"),
-    back = el("#back"),
     about = el("#about");
   const steps = Array.from(el("#scenes").children);
   const sparse = matchMedia("(prefers-reduced-motion: reduce)");
   const finalShot = 16.4;
   let at = 0,
     auto = !sparse.matches,
-    room = 0,
     track = 1,
     lockedY = 0,
     ready = false,
@@ -911,7 +906,7 @@
       skyFade.addColorStop(0.46, "#ffffff96");
       skyFade.addColorStop(1, "#ffffff00");
     }
-    // Use the meadow scale even when the studio close-up has a different crop.
+    // Use the meadow scale even when the studio has a different crop.
     const px =
       w / h <= 0.8
         ? (0.61 * w) / H
@@ -922,18 +917,21 @@
     const right = head.offsetLeft + el(".tools").offsetLeft;
     const clear = min(w / 2 - left, right - w / 2);
     const ideal = 754 + 358 * (1 - sm(470, 1100, w));
-    // Tall viewports have free sky below the controls. Wide ones share a row.
-    inkWidth =
-      ceiling + 8 < h / 2 - 385 * px
-        ? ideal
-        : clamp(((clear - 13) * 2) / (1.14 * px), 490, ideal);
-    const size = max(14, (inkWidth * px * 1.09) / 10.8);
-    // Keep the lettering, butterfly and highest jump aligned in the open sky.
+    // Keep the full headline below the header whenever the sky allows it.
     meadowOffset = w / h <= 0.8 ? 0 : 42;
-    // Allow for the half-line rise when the studio subtitle appears.
-    const y = max(
+    const centerY = max(
       h * 0.16,
       (w / h <= 0.8 ? 0.51 : 0.5) * h - (294 - meadowOffset * 1.09) * px,
+    );
+    const fontSize = (width) => max(14, (width * px * 1.09) / 10.8);
+    inkWidth =
+      ceiling + 8 + fontSize(ideal) <= centerY
+        ? ideal
+        : clamp(((clear - 13) * 2) / (1.14 * px), 490, ideal);
+    const size = fontSize(inkWidth);
+    // Allow for the half-line rise when the studio subtitle appears.
+    const y = max(
+      centerY,
       clear < size * 5.4 + 8 ? ceiling + size + 6 : 0,
     );
     slogan.style.setProperty("--ink-size", size + "px");
@@ -978,13 +976,9 @@
     frame.style.setProperty("--arrived", arrived);
     const inside = at >= 14.45;
     advance.hidden = inside;
-    choices.hidden = arrived === 0 || !!room;
+    choices.hidden = arrived === 0;
     studioLine.hidden = choices.hidden;
     choices.inert = !inside;
-    story.hidden = !room;
-    frame.classList.toggle("focused", !!room);
-    el("#invest").hidden = room !== -1;
-    el("#games").hidden = room !== 1;
     playbackControl();
     if (animated) {
       render(at);
@@ -996,18 +990,10 @@
         still.src = "/breeze/" + image + ".webp";
         lastPoster = image;
       }
-      still.style.transformOrigin = room < 0 ? "0% 31%" : "100% 32%";
-      still.style.transform = room ? "scale(1.85)" : "none";
     }
   }
   function queue() {
-    if (
-      !raf &&
-      ready &&
-      !document.hidden &&
-      !guide.open &&
-      (auto || room !== focal)
-    )
+    if (!raf && ready && !document.hidden && !guide.open && auto)
       raf = requestAnimationFrame(tick);
   }
   function tick(now) {
@@ -1025,21 +1011,14 @@
       sync();
       if (at >= DUR) auto = false;
     }
-    if (focal !== room) {
-      focal = mix(focal, room, 1 - Math.exp(-dt * 7));
-      if (abs(room - focal) < 0.003 || sparse.matches || !animated)
-        focal = room;
-    }
     present();
     queue();
   }
-  function seek(time, run = false, desk = 0) {
+  function seek(time, run = false) {
     if (time === 0 && run) revealed = false;
     at = time;
-    room = desk;
     auto = run;
     previous = 0;
-    if (at < 14 || sparse.matches || !animated) focal = desk;
     sync();
     present();
     queue();
@@ -1054,9 +1033,6 @@
     lockedY = scrollY;
     pause();
     at = clamp(scrollY / track) * finalShot;
-    if (at < finalShot - 0.02) {
-      room = focal = 0;
-    }
     if (sparse.matches)
       at = at >= 13.52 ? finalShot : at >= 8.55 ? 9.25 : at >= 4.32 ? 5 : 0;
     present();
@@ -1076,31 +1052,20 @@
     seek(0, true);
     toggle.focus({ preventScroll: true });
   }
-  function visit(desk) {
-    if (guide.open) guide.close();
-    seek(finalShot, false, desk);
-    back.focus({ preventScroll: true });
-  }
-  function both() {
-    const from = room;
-    seek(finalShot);
-    choices
-      .querySelector('[data-room="' + from + '"]')
-      ?.focus({ preventScroll: true });
-  }
   function nav() {
     switch (location.hash) {
       case "#investment":
-        visit(-1);
+        location.replace("/today/");
         break;
       case "#game":
-        visit(1);
+        location.replace("/games/");
         break;
       case "#contact":
       case "#about":
         showInfo();
         break;
       // Return links from the existing product sites.
+      case "#studio":
       case "#today":
       case "#legion":
       case "#odyssey":
@@ -1129,6 +1094,9 @@
     if (e.target === guide && e.clientX < guide.getBoundingClientRect().left)
       guide.close();
   });
+  guide.querySelectorAll('a[href^="/"]').forEach((link) => {
+    link.addEventListener("click", () => guide.close());
+  });
   toggle.onclick = () =>
     auto ? pause() : seek(at >= finalShot ? 0 : at, true);
   steps.forEach(
@@ -1139,9 +1107,8 @@
   advance.onclick = (event) => {
     seek(finalShot);
     if (event.detail === 0)
-      choices.querySelector("button").focus({ preventScroll: true });
+      choices.querySelector("a").focus({ preventScroll: true });
   };
-  back.onclick = both;
   document.querySelectorAll('a[href="#about"]').forEach(
     (a) =>
       (a.onclick = (e) => {
@@ -1156,19 +1123,8 @@
         restart();
       }),
   );
-  document.querySelectorAll("[data-room]").forEach(
-    (b) =>
-      (b.onclick = (e) => {
-        e.preventDefault();
-        visit(+b.dataset.room);
-      }),
-  );
   addEventListener("keydown", (e) => {
     if (guide.open) return;
-    if (e.key === "Escape" && room) {
-      both();
-      return;
-    }
     if (
       ["PageDown", "PageUp", "Home", "End", "ArrowUp", "ArrowDown"].includes(
         e.key,
