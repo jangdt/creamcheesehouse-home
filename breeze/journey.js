@@ -507,7 +507,8 @@
   function play(t, tm) {
     let z = 1.044 + 0.075 * sm(0, 3.95, t),
       x = 823 + 18 * sm(0.63, 2.83, t) + 34 * sm(3.48, 4.38, t);
-    shot(0, t, tm, z, x, 484 + 8 * sin(t * 1.2));
+    // Leave sky for the lower headline while Cream jumps after the butterfly.
+    shot(0, t, tm, z, x, 454 + 8 * sin(t * 1.2));
     // Extend the sky on portrait screens.
     if (skyFade) {
       ctx.save();
@@ -924,8 +925,8 @@
     const size = max(14, (inkWidth * px * 1.09) / 10.8);
     // Keep clear of the header on small landscape screens.
     const y = max(
-      h * 0.12,
-      (w / h <= 0.8 ? 0.51 : 0.5) * h - 328 * px,
+      h * 0.16,
+      (w / h <= 0.8 ? 0.51 : 0.5) * h - 294 * px,
       clear < size * 5.4 + 8 ? ceiling + size * 0.6 + 6 : 0,
     );
     motto.style.setProperty("--ink-size", size + "px");

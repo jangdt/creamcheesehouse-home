@@ -297,7 +297,7 @@ dialog button:active {
 #motto {
   position: absolute;
   left: 50%;
-  top: var(--ink-y, 16%);
+  top: var(--ink-y, 19%);
   transform: translate(-50%, -50%) scaleX(0.86);
   font:
     810 var(--ink-size, min(4vw, 8vh))/1 House,
@@ -815,7 +815,7 @@ dialog a i {
     /* Leave the top of the chart clear when the desks fill the portrait crop. */
     --room-y: max(
       calc(3.6svh + var(--tool-size) + 4.5vw + 6px),
-      clamp(15svh, 32svh - 22vw, 22svh)
+      clamp(16svh, 35svh - 24vw, 24svh)
     );
     top: calc(
       var(--ink-y, 30%) + (var(--room-y) - var(--ink-y, 30%)) * var(--travel, 0)
@@ -831,11 +831,11 @@ dialog a i {
     padding-inline: 0.97em;
   }
   .frame.focused .painting {
-    top: 31%;
+    top: 33%;
   }
   @media (max-aspect-ratio: 3/5) {
     .frame.focused .painting {
-      top: 33%;
+      top: 35%;
       height: 71vw;
     }
     .story {
