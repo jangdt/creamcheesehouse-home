@@ -174,3 +174,11 @@ footer a{font-weight:650;font-size:18px;gap:13px}
  #bar{padding-inline:4vw}
  #bar nav{gap:2.75vw}
 }
+
+/* Keep the same header box in both directions, including when the browser toolbar moves. */
+@media(max-width:850px),(pointer:coarse){
+ #bar,#bar.set{position:fixed;height:min(var(--bar),76px);backdrop-filter:none}
+ #bar.set{background:#fcfbf6}
+ .through:before{filter:none}
+ .field,.studio{will-change:transform,opacity}
+}

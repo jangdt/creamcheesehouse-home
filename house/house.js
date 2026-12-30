@@ -40,7 +40,15 @@ function screenFilm(file,label){
 }
 function interrupt(){cancelAnimationFrame(goFrame)}
 for(const ev of ['wheel','touchstart','keydown','pointerdown']) addEventListener(ev,interrupt,{passive:true})
-function depth(){return $('.path').offsetHeight-$('.stage').offsetHeight}
+function depth(){return scene.distance}
+function measureHouse(){
+ const s=scene;
+ s.limit=s.path.offsetHeight;
+ s.distance=Math.max(1,s.limit-s.stage.offsetHeight);
+ s.width=s.stage.clientWidth;
+ s.height=s.stage.clientHeight;
+ s.progress=-1;
+}
 function moveTo(place,soft){
  interrupt();let target=0;
  if(section==='home')target=place==='about'?$('#company').offsetTop:depth()*(positions[place]||0);
@@ -93,8 +101,12 @@ addEventListener('popstate',()=>change(pageFromURL()));
 let scene={};
 function startHouse(){
  const refs={};
- for(const c of ['field','studio','entrance','ajar','fieldBar','steps','enter','choices','legend','motion'])refs[c]=$('.'+c);
+ for(const c of ['path','stage','through','field','studio','entrance','ajar','fieldBar','steps','enter','choices','legend','motion'])refs[c]=$('.'+c);
  scene=refs;
+ refs.caption=refs.enter.querySelector('span');
+ refs.sub=refs.legend.querySelector('p');
+ refs.about=$('#bar a[data-page="about"]');
+ measureHouse();
  // Real hinge with a transparent opening in the exterior wall; cats stay in front of the threshold.
  const arc=Array.from({length:53},(_,i)=>{
   const r=i/52*Math.PI;
@@ -114,14 +126,18 @@ function startHouse(){
  function wind(now){
   if(section!=='home'||paused)return;
   windFrame=requestAnimationFrame(wind);
-  if(now-prev<32||window.scrollY>$('.path').offsetHeight-10)return;
+  if(now-prev<32||scrollY>refs.limit-10)return;
+  if(refs.progress>.25&&refs.progress<.86){
+   if(!refs.blank)ctx.clearRect(0,0,refs.width,refs.height);
+   refs.blank=true;return
+  }
+  if(now<refs.quietUntil)return;
+  refs.blank=false;
   time+=Math.min(.05,(now-prev)/1000);prev=now;
-  const w=cn.clientWidth,h=cn.clientHeight,dpr=Math.min(2,devicePixelRatio);
+  const w=refs.width,h=refs.height,dpr=Math.min(w<760?1.5:2,devicePixelRatio);
   if(cn.width!==Math.round(w*dpr)||cn.height!==Math.round(h*dpr)){cn.width=Math.round(w*dpr);cn.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
   ctx.clearRect(0,0,w,h);
-  let s=scrollY/depth();
-  if(s>.25&&s<.86)return;
-  let interior=s>.8;
+  let interior=refs.progress>.8;
   // Small independent petals shimmy in the breeze, sunlight glitters on the water.
   for(let i=0;i<(interior?13:w<600?18:30);i++){
    const q=waves[i],t=(time*q.speed+q.phase)%1,x=w*(t*1.16-.08),
@@ -142,36 +158,69 @@ function startHouse(){
  }
  if(!paused)windFrame=requestAnimationFrame(wind);
 }
-function reveal(el,alpha){el.style.opacity=alpha;el.style.visibility=alpha<.005?'hidden':'visible'}
+function reveal(el,alpha){
+ if(el.lastAlpha===alpha)return;
+ el.lastAlpha=alpha;
+ el.style.opacity=alpha;
+ el.style.visibility=alpha<.005?'hidden':'visible'
+}
+const compactBar=matchMedia('(max-width:850px), (pointer:coarse)');
+function setHeader(name){
+ if(bar.className!==name)bar.className=name
+}
 function paint(){
  if(!section)return;
+ const y=scrollY;
  if(section!=='home'){
-  bar.className=scrollY>85?'set':section==='games'||current==='us'?'light':'';return;
+  setHeader(y>(compactBar.matches?12:85)?'set':section==='games'||current==='us'?'light':'');return;
  }
- const s=scene,t=clamp(scrollY/depth()),m=reduce.matches,v=m?(t>.45?1:0):between(t,.39,.693),step=t<.245?0:t<.78?1:2;
- const doors=m?1:between(t,.57,.886),field=1-between(t,.12,.29);
- reveal(s.field,field);s.field.style.transform='scale('+(1+(m?0:between(t,0,.365)*.44))+')';
- reveal(s.entrance,(1-between(t,.771,.89))*(1-between(1-t,.90,.99)));
- s.entrance.style.transform='scale('+(1+(m?0:.105*between(t,.24,.57)+3.66*doors**2))+')';
- s.entrance.style.setProperty('--closed',1-between(v,0,.03));
- s.ajar.style.transform='rotateY('+(v*92)+'deg)';s.ajar.style.filter='brightness('+(1-v*.54)+')';$('.through').style.setProperty('--inside',1-between(t,.668,.765));
+ const s=scene,t=clamp(y/s.distance),m=reduce.matches,step=t<.245?0:t<.78?1:2;
+ const about=y>s.distance+40;
+ if(about!==s.activeAbout||about!==s.about.hasAttribute('aria-current')){
+  if(about)s.about.setAttribute('aria-current','page');else s.about.removeAttribute('aria-current');
+  s.activeAbout=about;
+ }
+ setHeader(y>s.distance+30?'set':'walking'+(t>.21?' light':'')+(step===1?' doorway':''));
+ if(t===s.progress)return;
+ s.progress=t;
+ if(compactBar.matches)s.quietUntil=performance.now()+110;
+ if(step!==s.step){
+  s.step=step;
+  const label=step===0?'집으로 들어가기':'문 열기';
+  if(s.caption.textContent!==label)s.caption.textContent=label;
+  Array.from(s.steps.children).forEach((a,i)=>{if(i===step)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
+ }
+ const v=m?(t>.45?1:0):between(t,.39,.693),doors=m?1:between(t,.57,.886);
+ const field=1-between(t,.12,.29);
+ reveal(s.field,field);
+ if(field>0)s.field.style.transform='scale('+(1+(m?0:between(t,0,.365)*.44))+')';
+ const entry=(1-between(t,.771,.89))*(1-between(1-t,.90,.99));
+ reveal(s.entrance,entry);
+ if(entry>0){
+  s.entrance.style.transform='scale('+(1+(m?0:.105*between(t,.24,.57)+3.66*doors**2))+')';
+  s.entrance.style.setProperty('--closed',1-between(v,0,.03));
+  s.ajar.style.transform='rotateY('+(v*92)+'deg)';
+  s.ajar.style.filter=compactBar.matches?'none':'brightness('+(1-v*.54)+')';
+  s.through.style.setProperty('--inside',1-between(t,.668,.765));
+ }
  s.studio.style.transform='scale('+(m?1:1+.075*(1-between(t,.62,.94)))+')';
- s.studio.style.filter=t>.94?'none':'brightness('+(1+(1-between(t,.675,.911))*.18)+')';
- const inside=between(t,.824,.956);
+ s.studio.style.filter=compactBar.matches||t>.94?'none':'brightness('+(1+(1-between(t,.675,.911))*.18)+')';
+ const inside=between(t,.824,.956),tall=s.width<=s.height;
  reveal(s.legend,Math.max(1-between(t,.057,.18),inside));
- const tall=matchMedia('(max-aspect-ratio:1/1)').matches;
- s.legend.style.top=t<.5?'':tall?(innerWidth/innerHeight>.7?'20%':'21.5%'):'19.6%';
+ s.legend.style.top=t<.5?'':tall?(s.width/s.height>.7?'20%':'21.5%'):'19.6%';
  s.legend.style.transform='scale('+(t<.5?1:tall?.90:.775)+')';
- reveal(s.legend.querySelector('p'),inside);
+ reveal(s.sub,inside);
  reveal(s.fieldBar,1-between(t,.52,.688));
- s.enter.querySelector('span').textContent=step===0?'집으로 들어가기':'문 열기';
- Array.from(s.steps.children).forEach((a,i)=>{if(i===step)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
  reveal(s.choices,inside);s.choices.style.pointerEvents=inside>.25?'auto':'none';
- s.steps.classList.toggle('inside',inside>.5);
- const about=$('#bar a[data-page="about"]');
- if(scrollY>depth()+40)about.setAttribute('aria-current','page');else about.removeAttribute('aria-current');
- bar.className=scrollY>depth()+30?'set':'walking'+(t>.21?' light':'')+(step===1?' doorway':'')
+ s.steps.classList.toggle('inside',inside>.5)
 }
-addEventListener('scroll',paint,{passive:true});
-addEventListener('resize',paint);
+let painting=0;
+function schedulePaint(){
+ if(!painting)painting=requestAnimationFrame(()=>{painting=0;paint()})
+}
+addEventListener('scroll',schedulePaint,{passive:true});
+addEventListener('resize',()=>{
+ if(section==='home')measureHouse();
+ schedulePaint()
+});
 change(pageFromURL());

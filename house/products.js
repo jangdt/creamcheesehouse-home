@@ -50,15 +50,24 @@ function bindChooser(container,buttons,getIndex){
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();picks[1-i].click();picks[1-i].focus({preventScroll:true})
  });
- let start=null;
  const panel=$(container);
- panel.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
- panel.ontouchend=e=>{
+ let start=null;
+ panel.addEventListener('touchstart',e=>{
+  const pt=e.touches[0];
+  start=e.touches.length===1?{x:pt.clientX,y:pt.clientY}:null
+ },{passive:true});
+ panel.addEventListener('touchmove',e=>{
+  if(!start)return;
+  const pt=e.touches[0],dy=Math.abs(pt.clientY-start.y);
+  if(e.touches.length!==1||dy>12&&dy>Math.abs(pt.clientX-start.x))start=null
+ },{passive:true});
+ panel.addEventListener('touchend',e=>{
   const end=e.changedTouches[0];
-  if(start&&Math.abs(start.clientX-end.clientX)>58&&Math.abs(start.clientY-end.clientY)<45)
+  if(start&&Math.abs(start.x-end.clientX)>58&&Math.abs(start.y-end.clientY)<45)
    picks[1-getIndex()].click();
-  start=null;
- };
+  start=null
+ },{passive:true});
+ panel.addEventListener('touchcancel',()=>{start=null},{passive:true});
 }
 function jump(sel){
  const target=$(sel);
