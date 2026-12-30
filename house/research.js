@@ -380,7 +380,8 @@ function priceLadder(root,stock,fmt,ref){
  plotOwners.set('stock',observer);observer.observe(root);draw()
 }
 function instrumentDesk(i,m){
- const batch=samples.stocks[i];
+ const lastCode=i?'BMRN':'080220';
+ const batch=samples.stocks[i].slice().sort((a,b)=>Number(a.code===lastCode)-Number(b.code===lastCode));
  const price=(n,unit=true)=>i?'$'+dec(n,2):dec(n,0)+(unit?'원':'');
  const fmt=n=>dec(n,i?2:0);
  let which=0,tool=location.hash==='#kdj'?0:1,chart=0;
