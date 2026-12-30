@@ -1,384 +1,59 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>크림치즈하우스</title>
-<meta name="description" content="투자와 게임으로 세상을 더 풍요롭게.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://www.creamcheesehouse.com/">
-<meta property="og:title" content="크림치즈하우스">
-<meta property="og:description" content="투자와 게임으로 세상을 더 풍요롭게.">
-<meta property="og:image" content="https://www.creamcheesehouse.com/og.png?v=1229">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>크림치즈하우스 — CREAMCHEESE HOUSE</title>
+<meta name="description" content="투자와 게임으로 세상을 더 풍요롭게. 서울에서 투자 콘텐츠와 게임을 만들어요.">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="home.css"><link rel="canonical" href="https://www.creamcheesehouse.com/">
+<link rel="icon" type="image/svg+xml" href="mark.svg"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1230h">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1230h">
+<meta name="theme-color" content="#fa9d88">
+<meta property="og:type" content="website"><meta property="og:site_name" content="크림치즈하우스"><meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://www.creamcheesehouse.com/"><meta property="og:title" content="크림치즈하우스 — CREAMCHEESE HOUSE"><meta property="og:description" content="투자와 게임으로 세상을 더 풍요롭게. 서울에서 투자 콘텐츠와 게임을 만들어요.">
+<meta property="og:image" content="https://www.creamcheesehouse.com/og.png?v=1230h"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FFFAEC">
-<link rel="canonical" href="https://www.creamcheesehouse.com/">
-<link rel="icon" href="favicon.png?v=1229">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1229">
-<link rel="preload" href="barlowc.woff2?v=1229" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face { font-family: "BC"; src: url("barlowc.woff2?v=1229") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "SUIT"; src: url("suit.woff2?v=1229") format("woff2"); font-weight: 700; font-display: swap; }
-:root {
-  color-scheme: light;
-  --bg: #FFE14D; --ink: #151515; --sub: #3A2F16; --grain: .6; --glow: transparent; --focus: #151515;
-  --chip: rgba(21, 21, 21, .08); --chip-line: #151515; --hi-bg: #151515; --hi-ink: #FFE14D; --hi-pad: .2em;
-  --bar: rgba(255, 225, 77, .92); --bar-line: rgba(21, 21, 21, .14); --on-ink: #151515; --on-bg: rgba(21, 21, 21, .1);
-  --body: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
-  --head: "SUIT", var(--body);
-  --top-h: 56px;
-  --jump-h: 56px;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top-h) + var(--jump-h)); }
-html, body { background: var(--bg); color: var(--ink); }
-body { font-family: var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-a { color: inherit; }
-img { display: block; max-width: 100%; height: auto; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* ---------- 위 고정 메뉴(작게 · 같은 페이지 앵커) ---------- */
-.top { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--top-h); display: flex; align-items: center; gap: 12px; padding: 0 16px;
-  background: var(--bar); border-bottom: 1px solid var(--bar-line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.logo { font-family: "BC", sans-serif; font-weight: 700; font-size: 19px; letter-spacing: .02em; text-decoration: none; white-space: nowrap; margin-right: auto; }
-.chs { display: flex; gap: 2px; list-style: none; }
-.chs a { display: block; min-width: 30px; padding: 5px 6px; border-radius: 8px; text-align: center; text-decoration: none; font-family: "BC", sans-serif; font-weight: 700; font-size: 15px; color: var(--sub); }
-.chs a[aria-current="true"] { color: var(--on-ink); background: var(--on-bg); }
-.menu-btn { width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); display: grid; place-content: center; gap: 5px; cursor: pointer; }
-.menu-btn i { display: block; width: 20px; height: 2px; background: currentColor; border-radius: 2px; }
-.menu { position: absolute; top: var(--top-h); right: 8px; display: none; flex-direction: column; min-width: 170px; padding: 6px; list-style: none;
-  background: var(--bar); border: 1px solid var(--bar-line); border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
-.menu.open { display: flex; }
-.menu a { display: block; padding: 11px 14px; border-radius: 10px; text-decoration: none; font-family: var(--head); font-weight: 700; font-size: 15px; }
-.menu a:hover { background: var(--on-bg); }
-
-.jump { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 16px 22px; max-width: 1200px; width: 100%; margin: 0 auto; }
-.jump a { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--chip-line); border-radius: 12px; background: var(--chip);
-  text-decoration: none; font-family: var(--head); font-weight: 700; font-size: 15px; transition: transform .15s ease; }
-.jumpbar { position: fixed; top: var(--top-h); left: 0; right: 0; z-index: 49; height: var(--jump-h); display: flex; align-items: center; background: var(--bar); border-bottom: 1px solid var(--bar-line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.jumpbar .jump { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0 12px; }
-.jumpbar .jump a { padding: 8px 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jump a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: #FFE14D; }
-.jump a[aria-current="true"] .n { color: #FFE14D; }
-.jump a:hover { transform: translateY(-2px); }
-.jump .n { font-family: "BC", sans-serif; font-size: 15px; color: var(--sub); }
-
-@media (max-width: 899px) { .top .wide { display: none; }
-  /* 휴대폰: 바로 가기 줄이 같은 일을 하니 머리 막대의 작은 01~04 는 숨기고, 바로 가기 칸은 번호 빼고 이름만 가운데로 */
-  .top .chs { display: none; }
-  .jumpbar .jump { grid-template-columns: .75fr .75fr 1.05fr 1.55fr; gap: 5px; padding: 0 10px; }
-  .jumpbar .jump a { justify-content: center; padding: 8px 4px; font-size: 13px; letter-spacing: -.02em; }
-  .jumpbar .jump .n, .jumpbar .jump .pre { display: none; } }
-@media (min-width: 700px) { .jump { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 900px) {
-  :root { --top-h: 60px; }
-  .top { padding: 0 40px; gap: 22px; }
-  .logo { font-size: 21px; }
-  .menu-btn { display: none; }
-  .menu { position: static; display: flex; flex-direction: row; gap: 2px; min-width: 0; padding: 0; background: none; border: 0; box-shadow: none; }
-  .menu a { padding: 8px 12px; font-size: 15px; }
-  .jump { padding: 22px 40px 34px; gap: 12px; }
-  :root { --jump-h: 68px; }
-  .jumpbar .jump a { font-size: 16px; padding: 11px 16px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .jump a { transition: none; }
-}
-</style>
-<link rel="stylesheet" href="summer.css?v=1229">
-<link rel="stylesheet" href="products.css?v=1230g">
-<noscript><style>main img[data-src] { display: none; }</style></noscript>
 </head>
-<body>
-<header class="top" id="menu-bar">
-  <a class="logo" href="/">CREAMCHEESE HOUSE</a>
-  <ol class="chs" aria-label="콘텐츠 장">
-    <li><a href="#kr" data-ch="kr" aria-label="01 오늘 최고의 국장">01</a></li>
-    <li><a href="#us" data-ch="us" aria-label="02 오늘 최고의 미장">02</a></li>
-    <li><a href="#lg" data-ch="lg" aria-label="03 나는 군단이다!">03</a></li>
-    <li><a href="#od" data-ch="od" aria-label="04 공주를 구하려다 오딧세이한 이야기">04</a></li>
-  </ol>
-  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu"><span class="sr">메뉴</span><i></i><i></i><i></i></button>
-  <ul class="menu" id="menu">
-    <li><a href="#kr">콘텐츠</a></li>
-    <li><a href="#about">회사 소개</a></li>
-    <li><a href="#contact">문의</a></li>
-  </ul>
-</header>
-
-  <nav class="jumpbar" aria-label="우리가 만드는 것">
-    <ul class="jump" data-mark="5">
-      <li><a href="#kr" data-ch="kr"><span class="n">01</span><span class="pre">오늘 최고의 </span>국장</a></li>
-      <li><a href="#us" data-ch="us"><span class="n">02</span><span class="pre">오늘 최고의 </span>미장</a></li>
-      <li><a href="#lg" data-ch="lg"><span class="n">03</span><span class="pre">나는 </span>군단이다</a></li>
-      <li><a href="#od" data-ch="od"><span class="n">04</span>공주를 구하려다</a></li>
-    </ul>
-  </nav>
-<section class="hero" id="top" data-mark="1">
-  <div class="stage">
-    <h1 class="brand" data-mark="2"><span data-t="CREAMCHEESE ">CREAMCHEESE </span><span data-t="HOUSE">HOUSE</span></h1>
-    <p class="say" data-mark="4"><span class="ph"><em class="sw">투자</em>와 <em class="sw sw2">게임</em>으로 세상을 더 풍요롭게.</span></p>
-  </div>
-  <div class="world" data-mark="3">
-    <img class="wash plate" src="summer/blue.webp" alt="" fetchpriority="high">
-    <img class="bank plate" src="summer/cloudbank.webp" alt="">
-    <img class="clouds plate" src="summer/cumulus.webp" alt="" fetchpriority="high">
-    <picture>
-      <source media="(max-aspect-ratio: 4/5)" srcset="summer/coast-m.webp">
-      <img class="coast plate" src="summer/coast.webp" alt="" fetchpriority="high">
-    </picture>
-    <picture>
-      <source media="(max-aspect-ratio: 4/5)" srcset="summer/pasture-m.webp">
-      <img class="pasture plate" src="summer/pasture.webp" alt="" fetchpriority="high">
-    </picture>
-    <div class="mill"><img src="summer/mill.webp" alt=""><i></i></div>
-    <img class="hill plate" src="summer/hill.webp" alt="">
-    <img class="cats" src="summer/cats.webp" width="752" height="1128" alt="나란히 앉아 세상을 바라보는 크림색 고양이와 치즈색 고양이" fetchpriority="high">
-  </div>
-</section>
-
+<body class="home">
+<header></header>
 <main>
-  <section class="chap market c-kr" id="kr" aria-labelledby="h-kr" data-mark="6">
-    <div class="in">
-      <header class="head">
-        <p class="count" aria-hidden="true">01</p>
-        <h2 id="h-kr">
-          <a class="ttl" href="https://kr.creamcheesehouse.com/?src=home">오늘 최고의 국장<span class="visit" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 20 4M5 4h15v15"/></svg>
-          </span></a>
-        </h2>
-        <p class="what">국내 주식 시장을 데이터로 읽고, <br>전략을 시험하고, 그 결과를 매일 기록해요.</p>
-      </header>
-      <ol class="blks">
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" srcset="kr-signal-m.webp?v=1230d" width="780" height="720">
-              <img src="kr-signal.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 장세 판단 화면" loading="lazy" decoding="async">
-            </picture>
-          </figure>
-          <div class="txt"><h3 class="tt">장세 판단</h3><p class="desc">어지러운 장세를 쉽게 파악할 수 있어요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="kr-picks-m.webp?v=1230d" width="780" height="720">
-              <img data-src="kr-picks.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 투자 전략 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="kr-picks-m.webp?v=1230d" width="780" height="720"> <img src="kr-picks.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 투자 전략 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">투자 전략</h3><p class="desc">3년 자료로 백테스트 한 다양한 전략들이 진입 신호를 찾아내요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="kr-uni-m.webp?v=1230d" width="780" height="720">
-              <img data-src="kr-uni.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 관리 종목 지도 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="kr-uni-m.webp?v=1230d" width="780" height="720"> <img src="kr-uni.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 관리 종목 지도 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">관리 종목</h3><p class="desc">150개의 종목과 장이 닫혀도 항상 시세를 확인할 수 있어요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="kr-paper-m.webp?v=1230d" width="780" height="720">
-              <img data-src="kr-paper.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 추종 기록 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="kr-paper-m.webp?v=1230d" width="780" height="720"> <img src="kr-paper.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 추종 기록 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">추종 기록</h3><p class="desc">전략들이 매일매일 추천한 결과를 확인해요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="kr-lab-m.webp?v=1230d" width="780" height="720">
-              <img data-src="kr-lab.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 실험 연구 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="kr-lab-m.webp?v=1230d" width="780" height="720"> <img src="kr-lab.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 국장 실험 연구 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">실험 연구</h3><p class="desc">세계적으로 알려진 전략을 찾아 우리 자료로 시험해요.</p></div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="chap market c-us" id="us" aria-labelledby="h-us" data-mark="7">
-    <div class="in">
-      <header class="head">
-        <p class="count" aria-hidden="true">02</p>
-        <h2 id="h-us">
-          <a class="ttl" href="https://us.creamcheesehouse.com/?src=home">오늘 최고의 미장<span class="visit" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 20 4M5 4h15v15"/></svg>
-          </span></a>
-        </h2>
-        <p class="what">미국 주식 시장을 데이터로 읽고, <br>전략을 시험하고, 그 결과를 매일 기록해요.</p>
-      </header>
-      <ol class="blks">
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="us-signal-m.webp?v=1230d" width="780" height="720">
-              <img data-src="us-signal.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 장세 판단 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="us-signal-m.webp?v=1230d" width="780" height="720"> <img src="us-signal.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 장세 판단 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">장세 판단</h3><p class="desc">세 지수의 신호와 금리·달러, 다가올 일정까지 한눈에 봐요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="us-picks-m.webp?v=1230d" width="780" height="720">
-              <img data-src="us-picks.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 투자 전략 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="us-picks-m.webp?v=1230d" width="780" height="720"> <img src="us-picks.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 투자 전략 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">투자 전략</h3><p class="desc">공포 투자부터 장기 투자까지 전략마다 진입&nbsp;신호를 찾아내요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="us-uni-m.webp?v=1230d" width="780" height="720">
-              <img data-src="us-uni.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 관리 종목 지도 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="us-uni-m.webp?v=1230d" width="780" height="720"> <img src="us-uni.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 관리 종목 지도 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">관리 종목</h3><p class="desc">S&amp;P 500과 나스닥 100, 테마 종목까지 지도 한&nbsp;장으로 봐요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="us-paper-m.webp?v=1230d" width="780" height="720">
-              <img data-src="us-paper.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 추종 기록 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="us-paper-m.webp?v=1230d" width="780" height="720"> <img src="us-paper.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 추종 기록 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">추종 기록</h3><p class="desc">전략들이 매일 고른 종목을 따라 샀다면 어땠는지 확인해요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <picture>
-              <source media="(max-width: 899px)" data-srcset="us-lab-m.webp?v=1230d" width="780" height="720">
-              <img data-src="us-lab.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 실험 연구 화면">
-            </picture>
-            <noscript><picture> <source media="(max-width: 899px)" srcset="us-lab-m.webp?v=1230d" width="780" height="720"> <img src="us-lab.webp?v=1230d" width="1760" height="1099" alt="오늘 최고의 미장 실험 연구 화면"> </picture></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">실험 연구</h3><p class="desc">세계적으로 알려진 전략을 찾아 미국 자료로 시험해요.</p></div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="chap c-lg" id="lg" aria-labelledby="h-lg" data-mark="8">
-    <div class="in">
-      <header class="head">
-        <img class="key" data-src="lg-key.webp" width="941" height="795" alt=""><noscript><img class="key" src="lg-key.webp" width="941" height="795" alt=""></noscript>
-        <div class="main">
-          <p class="meta"><span class="count" aria-hidden="true">03</span>던전 경영 × 실시간 디펜스<span class="st">개발 중</span></p>
-          <h2 id="h-lg"><img data-src="lg-logo.webp" width="1197" height="610" alt="나는 군단이다!"><noscript><img src="lg-logo.webp" width="1197" height="610" alt="나는 군단이다!"></noscript></h2>
-          <p class="what">작은 풍뎅이가 몬스터들과 함께 불타 버린 마을을 다시 세우는 모바일 게임이에요.</p>
-          <a class="trailer" href="lg-trailer.mp4?v=1230e" aria-haspopup="dialog">홍보 영상</a>
-        </div>
-      </header>
-      <ol class="blks">
-        <li class="blk">
-          <figure class="shot clip">
-            <img data-src="lg-dungeon.webp?v=1230e" width="960" height="720" alt="던전 경영 게임 화면"><noscript><img src="lg-dungeon.webp?v=1230e" width="960" height="720" alt="던전 경영 게임 화면"></noscript>
-            <video data-src="lg-dungeon.mp4?v=1230e" width="960" height="720" muted loop playsinline preload="none" aria-hidden="true"></video>
-            <button type="button" class="play" aria-label="던전 경영 재생" hidden></button>
-          </figure>
-          <div class="txt"><h3 class="tt">던전 경영</h3><p class="desc">벽을 깨고 농장을 짓고, 동료를 농장에 남길지 전선에 보낼지 정해요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <img data-src="lg-monsters.webp?v=1230e" width="1200" height="900" alt="첫 동료가 합류한 화면과 몬스터 도감 화면"><noscript><img src="lg-monsters.webp?v=1230e" width="1200" height="900" alt="첫 동료가 합류한 화면과 몬스터 도감 화면"></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">몬스터 수집</h3><p class="desc">던전을 점령하면 흩어진 몬스터가 합류하고, 도감에 하나씩 모여요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot">
-            <img data-src="lg-bosses.webp?v=1230f" width="1080" height="810" alt="그리핀과 싸우는 보스 전투 화면"><noscript><img src="lg-bosses.webp?v=1230f" width="1080" height="810" alt="그리핀과 싸우는 보스 전투 화면"></noscript>
-          </figure>
-          <div class="txt"><h3 class="tt">보스 전투</h3><p class="desc">신전을 지키던 그리핀도 쓰러뜨리면 우리 편이 돼요.</p></div>
-        </li>
-        <li class="blk">
-          <figure class="shot clip">
-            <img data-src="lg-legion.webp?v=1230e" width="960" height="720" alt="군단 전투 게임 화면"><noscript><img src="lg-legion.webp?v=1230e" width="960" height="720" alt="군단 전투 게임 화면"></noscript>
-            <video data-src="lg-legion.mp4?v=1230e" width="960" height="720" muted loop playsinline preload="none" aria-hidden="true"></video>
-            <button type="button" class="play" aria-label="군단 전투 재생" hidden></button>
-          </figure>
-          <div class="txt"><h3 class="tt">군단 전투</h3><p class="desc">인간 영웅이 네 방향에서 밀려오면 부대를 끌어 마을 회관을 지켜요.</p></div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="chap c-od" id="od" aria-labelledby="h-od" data-mark="9">
-    <div class="in">
-      <header class="head">
-        <img class="key" data-src="od-key.webp" data-srcset="od-key-800.webp 800w, od-key.webp 1600w" sizes="(max-width: 699px) 100vw, 65vw" width="1600" height="901" alt=""><noscript><img class="key" src="od-key.webp" srcset="od-key-800.webp 800w, od-key.webp 1600w" sizes="(max-width: 699px) 100vw, 65vw" width="1600" height="901" alt=""></noscript>
-        <div class="main">
-          <p class="meta"><span class="count" aria-hidden="true">04</span>익스트랙션 액션 RPG<span class="st">개발 중</span></p>
-          <h2 id="h-od">공주를 구하려다 <br>오딧세이한 이야기</h2>
-        </div>
-      </header>
-      <div class="gallery">
-        <div class="clip">
-          <a href="od-1.mp4?v=1230f" aria-haspopup="dialog"><img data-src="od-1.webp" width="1080" height="1920" alt="게임 화면"><noscript><img src="od-1.webp" width="1080" height="1920" alt="게임 화면"></noscript><video data-src="od-1.mp4?v=1230f" width="720" height="1280" muted loop playsinline preload="none" aria-hidden="true"></video></a>
-          <button type="button" class="play" aria-label="게임 화면 재생" hidden></button>
-        </div>
-        <div class="clip">
-          <a href="od-2.mp4?v=1230f" aria-haspopup="dialog"><img data-src="od-2.webp" width="1080" height="1920" alt="게임 화면"><noscript><img src="od-2.webp" width="1080" height="1920" alt="게임 화면"></noscript><video data-src="od-2.mp4?v=1230f" width="720" height="1280" muted loop playsinline preload="none" aria-hidden="true"></video></a>
-          <button type="button" class="play" aria-label="게임 화면 재생" hidden></button>
-        </div>
-        <div class="clip">
-          <a href="od-3.mp4?v=1230f" aria-haspopup="dialog"><img data-src="od-3.webp" width="1080" height="1920" alt="게임 화면"><noscript><img src="od-3.webp" width="1080" height="1920" alt="게임 화면"></noscript><video data-src="od-3.mp4?v=1230f" width="720" height="1280" muted loop playsinline preload="none" aria-hidden="true"></video></a>
-          <button type="button" class="play" aria-label="게임 화면 재생" hidden></button>
-        </div>
-        <div class="clip">
-          <a href="od-4.mp4?v=1230f" aria-haspopup="dialog"><img data-src="od-4.webp" width="1080" height="1920" alt="게임 화면"><noscript><img src="od-4.webp" width="1080" height="1920" alt="게임 화면"></noscript><video data-src="od-4.mp4?v=1230f" width="720" height="1280" muted loop playsinline preload="none" aria-hidden="true"></video></a>
-          <button type="button" class="play" aria-label="게임 화면 재생" hidden></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="about" id="about" aria-labelledby="h-about" data-mark="10">
-    <div class="in">
-      <h2 id="h-about">회사 소개</h2>
-      <p class="lead">CREAMCHEESE HOUSE는 투자 콘텐츠와 게임을 만듭니다.</p>
-      <ol class="road">
-        <li><time datetime="2026-10-09">2026.10.09</time><span>오늘 최고의 국장 새 주소 공개</span></li>
-        <li><time datetime="2026-10-14">2026.10.14</time><span>오늘 최고의 미장 공개</span></li>
-        <li><time datetime="2026-10-15">2026.10.15</time><span>공주를 구하려다 개발 시작</span></li>
-        <li><time datetime="2026-12">2026.12</time><span>나는 군단이다! 개발 시작</span></li>
-      </ol>
-    </div>
-  </section>
-
-  <div class="co">
-    <section id="contact" aria-labelledby="h-contact">
-      <h2 id="h-contact">문의</h2>
-      <p class="mail"><a href="mailto:contact@creamcheesehouse.com">contact@creamcheesehouse.com</a></p>
-    </section>
-  </div>
+<div class="stage">
+<div class="sky"><div class="evening"></div><div class="cloud"></div><div class="cloud far"></div><div class="sun"></div></div>
+<div id="scene" aria-hidden="true"></div><div id="still"><img alt="언덕 위 크림색 집의 세 창과 벤치에 앉은 크림이와 치즈" fetchpriority="high"></div>
+<script>
+{
+ const ratio=innerWidth/innerHeight;
+ const format=ratio<.61?'m':ratio<=1?'t':ratio>1.76?'w':'p';
+ const frame=Math.max(0,['','#today','#legion','#odyssey','#about'].indexOf(location.hash));
+ const cover=document.querySelector('#still img');
+ let welcome=!location.hash&&!new URLSearchParams(location.search).has('t')&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ try{welcome=welcome&&!sessionStorage.getItem('houseSeen')}catch{}
+ if(welcome)cover.dataset.welcome='';
+ if(frame!==1)cover.src='media/'+(welcome?'h-'+format+'-start':format+frame)+'.webp';
+}
+</script>
+<div class="market" hidden>
+ <a class="market-frame" href="today/" tabindex="-1" aria-label="오늘 최고의 국장 · 미장">
+  <div class="market-wood"><div class="market-view">
+   <img width="1536" height="1024" alt="위층 창가에 나란히 앉아 서울의 아침을 바라보는 크림과 치즈">
+   <img width="1536" height="1024" alt="같은 창가에서 뉴욕의 밤을 바라보는 크림과 치즈">
+  </div></div>
+ </a>
+</div>
+<button class="cats" hidden aria-label="크림이와 치즈 쓰다듬기"></button>
+<div class="portals">
+<a href="today/" aria-label="오늘 최고의 국장 · 미장"><i></i><span>오늘 최고의 국장 · 미장</span></a>
+<a href="legion/" aria-label="나는 군단이다!"><i></i><span>나는 군단이다!</span></a>
+<a href="odyssey/" aria-label="공주를 구하려다 오딧세이한 이야기"><i></i><span>공주를 구하려다 오딧세이한 이야기</span></a>
+</div>
+<section class="lead"><span class="visually-hidden" role="img" aria-label="언덕 위 크림색 집의 세 창과 벤치에 앉은 크림이와 치즈"></span><h1>투자와 게임으로<br>세상을 더 풍요롭게.</h1></section>
+<section class="room"><a href="today/"><h2>오늘 최고의<br>국장 · 미장</h2><p>한국과 미국의 주식시장을 데이터로 읽어요.</p><b>들어가기 <i></i></b></a></section>
+<section class="room"><a href="legion/"><h2>나는 군단이다!</h2><p>던전 경영 × 실시간 디펜스</p><b>들어가기 <i></i></b></a></section>
+<section class="room"><a href="odyssey/"><h2>공주를 구하려다<br>오딧세이한 이야기</h2><p>익스트랙션 액션 RPG</p><b>들어가기 <i></i></b></a></section>
+<section class="end"><h2>크림치즈하우스</h2><p>서울에서 투자 콘텐츠와 게임을 만들어요.</p><div class="contact"><a href="mailto:contact@creamcheesehouse.com">contact@creamcheesehouse.com</a>
+<button class="copy" aria-label="메일 주소 복사" title="메일 주소 복사"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><span role="status"></span></div></section>
+<button class="down" aria-label="다음 창"><i></i></button>
+<nav class="stops" aria-label="장면 이동"><button aria-label="집"></button><button aria-label="오늘 최고의 국장 · 미장"></button><button aria-label="나는 군단이다!"></button><button aria-label="공주를 구하려다 오딧세이한 이야기"></button><button aria-label="회사 소개"></button></nav>
+</div>
 </main>
-
-<footer class="foot">
-  <b>CREAMCHEESE HOUSE</b>
-  <span>© 2026 CREAMCHEESE HOUSE</span>
-</footer>
-
-<dialog id="viewer" aria-label="게임 화면">
-  <button type="button" class="close" aria-label="닫기" autofocus></button>
-  <video width="720" height="1280" playsinline controls preload="none" aria-label="나는 군단이다! 홍보 영상" hidden></video>
-  <img width="1080" height="1920" alt="게임 화면" hidden>
-</dialog>
-<script src="summer.js?v=1229"></script>
-<script src="products.js?v=1230g"></script>
-</body>
-</html>
+<script src="base.js"></script><script type="module" src="home.js"></script>
+</body></html>

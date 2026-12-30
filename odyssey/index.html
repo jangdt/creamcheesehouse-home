@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공주를 구하려다 오딧세이한 이야기 — 크림치즈하우스</title>
+<meta name="description" content="공주를 구하려다 오딧세이한 이야기 · 익스트랙션 액션 RPG · 개발 중">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="odyssey.css">
+<link rel="canonical" href="https://www.creamcheesehouse.com/odyssey/">
+<link rel="icon" type="image/svg+xml" href="../mark.svg"><link rel="icon" type="image/png" sizes="64x64" href="../favicon.png?v=1230h">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1230h">
+<meta name="theme-color" content="#fa9d88">
+<meta property="og:type" content="website"><meta property="og:site_name" content="크림치즈하우스"><meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://www.creamcheesehouse.com/odyssey/"><meta property="og:title" content="공주를 구하려다 오딧세이한 이야기 — 크림치즈하우스"><meta property="og:description" content="공주를 구하려다 오딧세이한 이야기 · 익스트랙션 액션 RPG · 개발 중">
+<meta property="og:image" content="https://www.creamcheesehouse.com/og-odyssey.jpg?v=1230h"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="odyssey">
+<header></header>
+<button class="round motion" aria-label="움직임 멈추기"></button>
+<main>
+  <section class="opening">
+    <picture>
+      <source media="(min-aspect-ratio: 1/1)" srcset="../media/od-wide.webp">
+      <img class="fallback" src="../media/od-tall.webp" alt="불타는 성을 바라보는 초록 망토의 뒷모습" fetchpriority="high">
+    </picture>
+    <canvas class="vista" aria-hidden="true"></canvas>
+    <div class="title">
+      <h1>공주를 구하려다<br>오딧세이한 이야기</h1>
+      <p>익스트랙션 액션 RPG</p>
+    </div>
+    <a class="round down" href="#scenes" aria-label="게임 장면 보기"><i></i></a>
+  </section>
+  <div id="scenes">
+    <section class="shot charge">
+      <img class="armor" src="../media/od-armor.webp" width="360" height="368" loading="lazy" alt="">
+      <button class="frame" aria-haspopup="dialog" aria-label="검은 갑옷과 불꽃이 보이는 장면 크게 보기">
+        <video muted playsinline loop preload="none" data-src="../media/od-1.mp4" aria-hidden="true"></video>
+        <img src="../media/od-1.webp" loading="lazy" alt="검은 갑옷과 타오르는 불꽃">
+      </button>
+    </section>
+    <section class="shot blaze">
+      <button class="frame" aria-haspopup="dialog" aria-label="붉은 바닥에 불기둥이 솟는 장면 크게 보기">
+        <video muted playsinline loop preload="none" data-src="../media/od-2.mp4" aria-hidden="true"></video>
+        <img src="../media/od-blaze.webp" loading="lazy" alt="붉은 바닥 위의 불기둥">
+      </button>
+    </section>
+    <section class="shot woods">
+      <div class="detail" aria-hidden="true"></div>
+      <button class="frame" aria-haspopup="dialog" aria-label="숲에서 검은 날개가 펼쳐지는 장면 크게 보기">
+        <video muted playsinline loop preload="none" data-src="../media/od-3.mp4" aria-hidden="true"></video>
+        <img src="../media/od-3.webp" loading="lazy" alt="안개 낀 숲에서 펼쳐진 검은 날개">
+      </button>
+    </section>
+    <section class="shot moon">
+      <button class="frame" aria-haspopup="dialog" aria-label="보랏빛 궤적이 그려지는 장면 크게 보기">
+        <video muted playsinline loop preload="none" data-src="../media/od-4.mp4" aria-hidden="true"></video>
+        <img src="../media/od-4.webp" loading="lazy" alt="숲속을 가로지르는 보랏빛 궤적">
+      </button>
+    </section>
+  </div>
+  <section class="ending">
+    <div class="home-window">
+      <img class="fallback" src="../media/od-tall.webp" alt="노을 아래 언덕에 선 주인공">
+      <canvas class="vista" aria-hidden="true"></canvas>
+    </div>
+    <div class="farewell"><h2>개발 중</h2><a href="../#odyssey"><i></i>집으로</a></div>
+  </section>
+</main>
+<dialog aria-label="게임 장면 크게 보기">
+  <video muted playsinline loop controls aria-label="게임 장면"></video>
+  <button class="round close" aria-label="닫기"></button>
+</dialog>
+<script src="../base.js"></script>
+<script src="odyssey.js"></script>
+</body>
+</html>
