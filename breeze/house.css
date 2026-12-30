@@ -1,7 +1,7 @@
 /* Local page subset of Pretendard Variable 1.3.9. */
 @font-face {
   font-family: House;
-  src: url(/breeze/house-sans.woff2) format("woff2");
+  src: url(/breeze/house-sans.woff2?v=8) format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -369,7 +369,8 @@ dialog button:active {
   font-size: clamp(18px, min(1.55vw, 2.7svh), 34px);
   line-height: 1.2;
 }
-.choices button {
+.choices button,
+.story-actions a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -390,11 +391,13 @@ dialog button:active {
     scale 0.17s,
     box-shadow 0.23s;
 }
-.choices button i {
+.choices button i,
+.story-actions a i {
   font-size: 0.82em;
   height: 1.5px;
 }
-.choices button i:after {
+.choices button i:after,
+.story-actions a i:after {
   border-width: 1.5px 1.5px 0 0;
 }
 #back {
@@ -492,6 +495,40 @@ i:after {
 }
 #back i {
   transform: rotate(180deg);
+}
+.story-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5em;
+  font-size: clamp(17px, 2.1svh, 24px);
+}
+#games[hidden] ~ .story-actions a[href$="#legion"],
+#invest[hidden] ~ .story-actions a[href$="#today"] {
+  display: none;
+}
+@media (max-width: 620px), (max-height: 530px) {
+  .story-actions {
+    gap: 3.5vw;
+    font-size: clamp(14px, 3.9vw, 17px);
+    white-space: nowrap;
+  }
+  .story-actions a {
+    gap: 0.6em;
+    min-height: 44px;
+    padding: 0.7em 1em;
+  }
+  .story-actions #back {
+    gap: 0.45em;
+    font-size: 0.94em;
+    padding-inline: 0;
+  }
+  .story-actions i {
+    width: 1.14em;
+  }
+  .story {
+    padding-inline: 4%;
+  }
 }
 #about {
   --gold: #ffcf75;
@@ -1021,12 +1058,14 @@ dialog a i {
     padding-left: 0.32em;
     color: #92512b;
   }
-  .choices button:hover {
+  .choices button:hover,
+  .story-actions a:hover {
     background: #25634c;
     translate: 0 -3px;
     box-shadow: 0 8px 19px #482f1d35;
   }
   .choices button:hover i,
+  .story-actions a:hover i,
   dialog a:hover i,
   #advance:hover i {
     translate: 5px 0;

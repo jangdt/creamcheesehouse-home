@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>제품 둘러보기 — 크림치즈하우스</title>
+    <meta
+      name="description"
+      content="오늘 최고의 국장·미장과 크림치즈하우스가 개발 중인 두 게임, 나는 군단이다!와 공주를 구하려다 오딧세이한 이야기를 만나보세요."
+    />
+    <link rel="canonical" href="https://www.creamcheesehouse.com/products/" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <meta name="theme-color" content="#132133" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content="제품 둘러보기 — 크림치즈하우스" />
+    <meta
+      property="og:description"
+      content="한국과 미국의 주식시장을 읽는 투자 서비스와 두 편의 게임을 소개합니다."
+    />
+    <meta
+      property="og:url"
+      content="https://www.creamcheesehouse.com/products/"
+    />
+    <meta
+      property="og:image"
+      content="https://www.creamcheesehouse.com/og-today.jpg?v=1230h"
+    />
+    <link rel="stylesheet" href="showcase.css" />
+    <script defer src="showcase.js"></script>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      class="icons"
+      aria-hidden="true"
+    >
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M2 12h19m-8-8 8 8-8 8" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="M6 3.8 20 12 6 20.2Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.6" />
+        <path
+          d="M12 1v3m0 16v3M1 12h3m16 0h3M4.3 4.3l2.1 2.1m11.2 11.2 2.1 2.1m0-15.4-2.1 2.1M6.4 17.6l-2.1 2.1"
+        />
+      </symbol>
+      <symbol id="moon" viewBox="0 0 24 24">
+        <path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z" />
+      </symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8" /></symbol>
+      <symbol id="cross" viewBox="0 0 24 24">
+        <path d="m5 5 14 14M5 19 19 5" />
+      </symbol>
+    </svg>
+    <header>
+      <a class="brand" href="/" aria-label="크림치즈하우스 홈"
+        >CREAMCHEESE HOUSE</a
+      >
+      <a class="return" href="/#today"
+        ><svg aria-hidden="true"><use href="#arrow" /></svg>두 공간으로</a
+      >
+    </header>
+    <main>
+      <h1 class="sr">크림치즈하우스 제품</h1>
+      <div class="stage">
+        <section id="today" aria-labelledby="today-title">
+          <div class="art" aria-hidden="true">
+            <img class="city seoul" src="/media/td-seoul.webp" alt="" />
+            <img class="city ny" src="/media/td-ny.webp" alt="" />
+          </div>
+          <div class="copy">
+            <div class="switch">
+              <div class="markets" role="group" aria-label="시장 선택">
+                <button aria-pressed="true" data-market="kr">
+                  <svg aria-hidden="true"><use href="#sun" /></svg>국장
+                </button>
+                <button aria-pressed="false" data-market="us">
+                  <svg aria-hidden="true"><use href="#moon" /></svg>미장
+                </button>
+              </div>
+              <div class="clock" hidden><span>서울</span><time></time></div>
+            </div>
+            <h2 id="today-title" aria-live="polite" aria-atomic="true">
+              오늘 최고의 <span>국장</span>
+            </h2>
+            <p>
+              <span>국내</span> 증시의 흐름을 살피고, <br />전략별로 고른 종목의
+              움직임을 매일 기록합니다.
+            </p>
+            <div class="actions">
+              <a class="primary" href="/today/"
+                >서비스 소개<svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <a class="launch" href="https://kr.creamcheesehouse.com/?src=home"
+                ><span>국장 바로가기</span
+                ><svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <noscript
+                ><a href="https://us.creamcheesehouse.com/?src=home"
+                  >미장 바로가기</a
+                ></noscript
+              >
+            </div>
+          </div>
+        </section>
+        <section id="legion" aria-labelledby="legion-title">
+          <div class="art" aria-hidden="true">
+            <div class="cave"></div>
+            <div class="band">
+              <div class="hero"></div>
+              <div class="allies"></div>
+            </div>
+          </div>
+          <div class="copy">
+            <h2 id="legion-title">
+              <img
+                src="/media/lg-logo.webp"
+                width="1197"
+                height="610"
+                alt="나는 군단이다!"
+              />
+            </h2>
+            <p class="genre">던전 경영 × 실시간 디펜스 <span>개발 중</span></p>
+            <p>
+              농장에 남길까, 전선에 보낼까? <br />작은 풍뎅이와 몬스터들이
+              마을을 다시 세웁니다.
+            </p>
+            <div class="actions">
+              <a class="primary" href="/legion/"
+                >게임 소개<svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <button class="screen" aria-haspopup="dialog" data-film="legion">
+                <svg aria-hidden="true"><use href="#play" /></svg>홍보 영상
+              </button>
+            </div>
+          </div>
+        </section>
+        <section id="odyssey" aria-labelledby="odyssey-title">
+          <div class="art" aria-hidden="true"><div class="citadel"></div></div>
+          <div class="copy">
+            <h2 id="odyssey-title">공주를 구하려다<br />오딧세이한 이야기</h2>
+            <p class="genre">익스트랙션 액션 RPG <span>개발 중</span></p>
+            <p>
+              불타는 성 너머, 안개가 내려앉은 숲까지. <br />네 장면으로 전투를
+              미리 만나보세요.
+            </p>
+            <div class="actions">
+              <a class="primary" href="/odyssey/"
+                >게임 소개<svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <button class="screen" aria-haspopup="dialog" data-film="odyssey">
+                <svg aria-hidden="true"><use href="#play" /></svg>전투 장면
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <nav aria-label="제품 선택">
+        <a href="#today"
+          ><span class="preview"><img src="/media/td-seoul.webp" alt="" /></span
+          ><span>오늘 최고의<br />국장 · 미장</span></a
+        >
+        <a href="#legion"
+          ><span class="preview"><img src="/media/lg-key.webp" alt="" /></span
+          ><span>나는 군단이다!</span></a
+        >
+        <a href="#odyssey"
+          ><span class="preview"><img src="/media/od-key.webp" alt="" /></span
+          ><span>공주를 구하려다<br />오딧세이한 이야기</span></a
+        >
+      </nav>
+    </main>
+    <dialog aria-labelledby="film-title">
+      <div class="viewer">
+        <div class="caption">
+          <h2 id="film-title" aria-live="polite"></h2>
+          <button class="close" autofocus aria-label="영상 닫기">
+            <svg aria-hidden="true"><use href="#cross" /></svg>
+          </button>
+        </div>
+        <video playsinline controls preload="none"></video>
+        <p class="error" role="alert" hidden>
+          영상을 불러오지 못했어요. <a>게임 소개 보기</a>
+        </p>
+        <div class="reel" hidden>
+          <button class="prev" aria-label="이전 장면">
+            <svg aria-hidden="true"><use href="#next" /></svg>
+          </button>
+          <span></span>
+          <button class="next" aria-label="다음 장면">
+            <svg aria-hidden="true"><use href="#next" /></svg>
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

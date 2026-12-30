@@ -40,7 +40,7 @@
     />
     <link
       rel="preload"
-      href="/breeze/house-sans.woff2"
+      href="/breeze/house-sans.woff2?v=8"
       as="font"
       type="font/woff2"
       crossorigin
@@ -53,7 +53,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="/breeze/type.css" />
-    <link rel="stylesheet" href="/breeze/house.css?v=7" />
+    <link rel="stylesheet" href="/breeze/house.css?v=8" />
     <script defer src="/breeze/journey.js?v=6"></script>
   </head>
   <body>
@@ -139,7 +139,11 @@
                 게임으로 만듭니다.
               </p>
             </div>
-            <button id="back"><i></i> 두 공간으로 돌아가기</button>
+            <div class="story-actions">
+              <button id="back"><i></i> 두 공간으로 돌아가기</button>
+              <a href="/products/#today">투자 서비스 보기 <i></i></a>
+              <a href="/products/#legion">게임 둘러보기 <i></i></a>
+            </div>
           </div>
           <div class="bar" hidden>
             <nav aria-label="장면으로 이동" id="scenes">
@@ -226,6 +230,7 @@
         <a href="#top" class="restart">처음으로 <i></i></a>
         <a href="#investment" data-room="-1">투자 이야기 <i></i></a>
         <a href="#game" data-room="1">게임 이야기 <i></i></a>
+        <a href="/products/">제품 둘러보기 <i></i></a>
         <a href="#about">연혁과 연락처 <i></i></a>
       </nav>
     </dialog>
