@@ -38,8 +38,17 @@ function screenFilm(file,label){
  const v=media.querySelector('video');media.setAttribute('aria-label',label);
  v.src='/media/'+file+'.mp4'+(file==='lg-trailer'&&v.dataset.trailer?'?v='+v.dataset.trailer:'');v.setAttribute('aria-label',label);v.muted=file!=='lg-trailer';v.loop=file!=='lg-trailer';media.showModal();v.play().catch(()=>{});
 }
+let manualMotion=0;
 function interrupt(){cancelAnimationFrame(goFrame)}
-for(const ev of ['wheel','touchstart','keydown','pointerdown']) addEventListener(ev,interrupt,{passive:true})
+// The visitor owns scrolling after the first manual gesture, even during font loading.
+function manualScroll(){manualMotion++;interrupt()}
+for(const ev of ['wheel','touchstart','touchmove','keydown','pointerdown'])
+ addEventListener(ev,manualScroll,{passive:true,capture:true});
+function moveToSection(target){
+ const margin=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
+ const end=scrollY+target.getBoundingClientRect().top-margin;
+ animateTo(end,360)
+}
 function depth(){return scene.distance}
 function measureHouse(){
  const s=scene;
@@ -53,8 +62,14 @@ function moveTo(place,soft){
  interrupt();let target=0;
  if(section==='home')target=place==='about'?$('#company').offsetTop:depth()*(positions[place]||0);
  if(!soft||reduce.matches||target===scrollY||place==='about'){scrollTo(0,target);paint();return}
- const origin=scrollY,start=performance.now(),distance=target-origin;
+ const distance=target-scrollY;
  const dur=section==='home'&&place==='studio'&&distance>0?Math.max(1150,3100*(distance/depth())):section==='home'&&place==='porch'?1200:600;
+ animateTo(target,dur)
+}
+function animateTo(target,dur){
+ interrupt();
+ if(reduce.matches){scrollTo(0,target);return}
+ const origin=scrollY,start=performance.now(),distance=target-origin;
  function frame(now){let r=clamp((now-start)/dur);scrollTo(0,origin+distance*(r*r*(3-2*r)));if(r<1)goFrame=requestAnimationFrame(frame)}
  goFrame=requestAnimationFrame(frame)
 }
@@ -172,7 +187,7 @@ function paint(){
  if(!section)return;
  const y=scrollY;
  if(section!=='home'){
-  setHeader(y>(compactBar.matches?12:85)?'set':section==='games'||current==='us'?'light':'');return;
+  setHeader(y>16?'set':section==='games'||current==='us'?'light':'');return;
  }
  const s=scene,t=clamp(y/s.distance),m=reduce.matches,step=t<.245?0:t<.78?1:2;
  const about=y>s.distance+40;
@@ -212,6 +227,8 @@ function paint(){
  reveal(s.sub,inside);
  reveal(s.fieldBar,1-between(t,.52,.688));
  reveal(s.choices,inside);s.choices.style.pointerEvents=inside>.25?'auto':'none';
+ // Don't relocate the three paw controls while they are visible on narrow screens.
+ s.steps.style.opacity=compactBar.matches?1-between(inside,.12,.48)+between(inside,.52,.88):1;
  s.steps.classList.toggle('inside',inside>.5)
 }
 let painting=0;

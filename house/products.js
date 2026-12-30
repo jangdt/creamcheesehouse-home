@@ -54,16 +54,16 @@ function bindChooser(container,buttons,getIndex){
  let start=null;
  panel.addEventListener('touchstart',e=>{
   const pt=e.touches[0];
-  start=e.touches.length===1?{x:pt.clientX,y:pt.clientY}:null
+  start=e.touches.length===1?{x:pt.clientX,y:pt.clientY,scroll:scrollY}:null
  },{passive:true});
  panel.addEventListener('touchmove',e=>{
   if(!start)return;
   const pt=e.touches[0],dy=Math.abs(pt.clientY-start.y);
-  if(e.touches.length!==1||dy>12&&dy>Math.abs(pt.clientX-start.x))start=null
+  if(e.touches.length!==1||dy>22||(dy>8&&dy*2>Math.abs(pt.clientX-start.x)))start=null
  },{passive:true});
  panel.addEventListener('touchend',e=>{
   const end=e.changedTouches[0];
-  if(start&&Math.abs(start.x-end.clientX)>58&&Math.abs(start.y-end.clientY)<45)
+  if(start&&Math.abs(start.scroll-scrollY)<2&&Math.abs(start.x-end.clientX)>64&&Math.abs(start.y-end.clientY)<=22)
    picks[1-getIndex()].click();
   start=null
  },{passive:true});
@@ -72,7 +72,7 @@ function bindChooser(container,buttons,getIndex){
 function jump(sel){
  const target=$(sel);
  target.focus({preventScroll:true});
- target.scrollIntoView({block:"start",behavior:reduce.matches?"instant":"smooth"});
+ moveToSection(target);
 }
 function gameView(){
  return `<article class="feature">

@@ -481,9 +481,9 @@ function instrumentDesk(i,m){
  const hash=location.hash;
  const section={'#ict':'.method','#kdj':'.method','#credit':'.research'}[hash];
  if(!i&&section){
-  const el=$(section);
+  const el=$(section),ticket=manualMotion;
   document.fonts.ready.then(()=>requestAnimationFrame(()=>{
-   if(el.isConnected&&location.hash===hash)el.scrollIntoView({block:'start',behavior:'instant'})
+   if(ticket===manualMotion&&el.isConnected&&location.hash===hash)el.scrollIntoView({block:'start',behavior:'instant'})
   }))
  }
 }
@@ -555,7 +555,7 @@ function assembleResearch(i,m){
  function showSelection(k){
   inspect(k);
   const trial=$('.trial');
-  if(trial.getBoundingClientRect().top<75)trial.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+  if(trial.getBoundingClientRect().top<75)moveToSection(trial);
  }
  all('[data-period]').forEach((b,k)=>b.onclick=()=>{compare(k);showSelection(selected)});
  compare(0);
