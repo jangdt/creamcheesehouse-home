@@ -1,4 +1,4 @@
-// The brief and chart share one dated edition. No network calls are made by this demo.
+// Dated observations from the public KR and US editions.
 const stamp=d=>d.replaceAll('-','').replace(/(\d{4})(\d\d)(\d\d)/,'$1. $2. $3');
 const dec=(v,n=1)=>v.toLocaleString('ko-KR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const pct=(v,suffix='%')=>v==null?'—':(v<0?'−':v>0?'+':'')+dec(Math.abs(v)*100)+suffix;
@@ -12,46 +12,464 @@ function spark(values,uid){
  <defs><linearGradient id="area${uid}" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".23"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs>
  <path stroke="none" fill="url(#area${uid})" d="${path}V84H0Z"/><path vector-effect="non-scaling-stroke" stroke-width="2.1" d="${path}"/></svg>`
 }
-function twin(a,b,caption,foot=''){
- return `<div class="curves">${[a,b].map(([label,num,line,sign],j)=>`<div class="${tone(sign)}"><span>${label}</span><strong>${num}</strong>${spark(line,'b'+j)}</div>`).join('')}</div>${foot}<p class="ref">${caption}</p>`;
-}
 function splitBar(caption,up,down){
  return `<div class="breadth"><h4>${caption}</h4><div class="counts"><b class="gain">상승 ${up}개</b><b class="fall">하락 ${down}개</b></div><div class="stripe"><i style="width:${up/(up+down)*100}%"></i></div></div>`;
 }
-function bars(title,list,note){
- const cap=Math.max(...list.map(a=>Math.abs(a[1])));
- return `<h4>${title}</h4><div class="bars">${list.map(([name,v,label])=>`<div class="${tone(v)}"><span>${name}</span><div><i style="width:${Math.abs(v)/cap*100}%"></i></div><b>${label??((v>0?'+':'')+v+'%')}</b></div>`).join('')}</div><p class="ref">${note}</p>`;
+// Linked crosshair, axes and labels are redrawn at screen resolution.
+const plotOwners=new Map();
+const md=d=>d.replaceAll('-','').slice(-4).replace(/(..)(..)/,'$1.$2');
+const signed=(v,n=1)=>(v<0?'−':v>0?'+':'')+dec(Math.abs(v),n);
+const rateLabel=(v,n=1)=>signed(v,n)+'%';
+const col=(n)=>['var(--one)','var(--two)','var(--goldLine)'][n];
+const stat=(k,v,c='')=>`<div><dt>${k}</dt><dd class="${c}">${v}</dd></div>`;
+const tabSet=(label,opts,idx,attr)=>`<div class="switches" role="group" aria-label="${label}">${opts.map((a,k)=>`<button ${attr}="${k}" aria-pressed="${idx===k}">${a}</button>`).join('')}</div>`;
+const keyLine=(n,txt)=>`<span class="seriesKey" style="--color:${col(n)}">${txt}</span>`;
+const quoteLine=(name,quote,change,idx=0)=>`<div class="snapshot">${keyLine(idx,name)}<strong>${quote}</strong><b>${change}</b></div>`;
+const chartBox=(name,cls='')=>`<div class="lensGraph ${cls}"><svg aria-hidden="true"></svg><input type="range" aria-label="${name}" min="0" step="1"></div>`;
+function clearPlot(key){plotOwners.get(key)?.disconnect();plotOwners.delete(key)}
+function plotAt(key,root,n,render,readout){
+ clearPlot(key);
+ const input=root.querySelector('input'),svg=root.querySelector('svg');
+ let j=n-1,move;
+ function point(value){
+  j=Math.max(0,Math.min(n-1,value));
+  input.value=j;
+  move(j);
+  input.setAttribute('aria-valuetext',readout(j));
+ }
+ function resize(){
+  const W=root.clientWidth,H=root.clientHeight;
+  if(!root.isConnected){if(plotOwners.get(key)===observer)clearPlot(key);return}
+  if(!W||!H)return;
+  const small=W<510;
+  const font=parseFloat(getComputedStyle(svg).fontSize);
+  const candle=root.classList.contains('ohlc');
+  const margin=candle?Math.max(9,Math.round(W/46)):small?8:13;
+  const right=W-Math.ceil(font*5.95)-(candle?margin:7),bottom=H-29;
+  const dx=(right-margin)/(n-1),X=z=>margin+dx*z;
+  const line=(x1,y1,x2,y2,color,width=1,extra='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="${width}" ${extra}/>`;
+  const label=(x,y,t,color='var(--muted)',anchor='start',bold=530)=>`<text x="${x}" y="${y}" fill="${color}" stroke="none" text-anchor="${anchor}" font-weight="${bold}">${t}</text>`;
+  let art='',dots=[],probePrice=null;
+  function grid(y,v){art+=line(margin,y,right,y,'var(--gridLine)')+label(W-1,y+4,v,'var(--muted)','end')}
+  function scale(values,fmt,top=19,base=bottom,count=4){
+   const lo=Math.min(...values),hi=Math.max(...values),raw=(hi-lo||1)/count;
+   const power=10**Math.floor(Math.log10(raw));
+   const step=[1,1.25,1.5,2,2.5,3,4,5,6,7.5,8,10].find(v=>v*power>=raw)*power;
+   const mn=Math.floor(lo/step)*step,mx=Math.ceil(hi/step)*step;
+   const Y=v=>base-7-(base-top-14)*(v-mn)/(mx-mn||1);
+   for(let k=0;k<=Math.round((mx-mn)/step);k++){
+    const value=+(mn+step*k).toPrecision(11);
+    grid(Y(value),fmt(value))
+   }
+   return Y
+  }
+  function trace(series,Y,c,shade=false){
+   const points=series.map((v,k)=>X(k).toFixed(2)+','+Y(v).toFixed(2)).join(' ');
+   if(shade)art+=`<defs><linearGradient id="wash-${key}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><polygon points="${margin},${bottom} ${points} ${right},${bottom}" fill="url(#wash-${key})" stroke="none"/>`;
+   art+=`<polyline points="${points}" fill="none" stroke="${c}" stroke-width="${small?2:2.5}"/>`;
+   dots.push([series,Y,c])
+  }
+  function axis(ticks,fmt){
+   const m=small?3:5;
+   for(let k=0;k<m;k++){
+    const t=Math.round((n-1)*k/(m-1));
+    art+=label(k?X(t):0,H-5,fmt(ticks[t]),'var(--muted)',k===0?'start':k===m-1?'end':'middle')
+   }
+  }
+  render({W,H,small,right,bottom,dx,X,line,label,margin,grid,scale,trace,axis,add:s=>art+=s,priceAt:fn=>probePrice=fn});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=art+`<g class="probe">${line(0,9,0,bottom,'var(--muted)',1,'stroke-dasharray="3 4" opacity=".75"')}${dots.map(a=>`<circle r="4.4" stroke="var(--surface)" stroke-width="2" fill="${a[2]}"/>`).join('')}</g>`;
+  const priceTag=probePrice?document.createElementNS(svg.namespaceURI,'g'):null;
+  if(priceTag)svg.append(priceTag);
+  const probe=svg.querySelector('.probe'),circles=probe.querySelectorAll('circle');
+  move=k=>{
+   probe.setAttribute('transform','translate('+X(k)+' 0)');
+   dots.forEach(([s,y],z)=>circles[z].setAttribute('cy',y(s[k])));
+   if(priceTag){
+    const [text,y,ink]=probePrice(k),left=right+margin;
+    priceTag.innerHTML=line(X(k),y,left+1,y,ink,1,'stroke-dasharray="2 2"')+
+     `<rect x="${left}" y="${y-font*.85}" width="${W-left}" height="${font*1.7}" rx="4" fill="${ink}" stroke="none"/>`+
+     label((left+W)/2,y+font*.35,text,'#091929','middle',740);
+    svg.querySelectorAll('text[text-anchor=end]').forEach(el=>{
+     if(!priceTag.contains(el))el.style.opacity=Math.abs(+el.getAttribute('y')-4-y)<font*1.52?'0':'1'
+    });
+   }
+  };
+  input.max=n-1;input.style.left=margin-7+'px';input.style.width=(right-margin+14)+'px';
+  input.oninput=()=>point(+input.value);
+  input.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)point(Math.round((e.clientX-root.getBoundingClientRect().left-margin)/dx))};
+  input.onpointerleave=e=>{if(e.pointerType==='mouse'&&!e.buttons&&document.activeElement!==input)point(n-1)};
+  point(j);
+ }
+ const observer=new ResizeObserver(resize);
+ plotOwners.set(key,observer);observer.observe(root);resize()
 }
-function stories(i){
- const {kr,us,flow,semi,credit,exports:ex,rates,sectors}=samples;
- const close=i?'2026. 12. 29':'2026. 12. 30';
- const briefs=i?[
- ['마감','반도체가 밀린 날,<br>에너지는 버텼습니다','반도체 ETF인 SOXX가 1.85% 내린 날, 분석 대상 에너지 종목은 평균 1.39% 올랐습니다.','다음 장에선 하락 종목보다 상승 종목이 많아지는지 확인합니다.',
- twin(['S&P 500 · SPY','−0.31%',us[0],-1],['나스닥 100 · QQQ','−0.58%',us[1],-1],'ETF 전일 대비 등락률과 최근 30거래일 종가 흐름',splitBar('S&P 500 분석 대상 중 등락 종목',136,163))],
- ['모닝','개장 전부터<br>어디가 약했을까?','나스닥 100을 추종하는 QQQ와 소형주 ETF인 IWM이 나란히 약세였습니다. 장전 등락이 잡힌 241개 종목 가운데 하락 종목은 165개였습니다.','정규장에서도 소형주가 대형주보다 더 밀리는지 비교합니다.',
- bars('개장 전 ETF 등락률',[['SPY',-.13],['QQQ',-.37],['IWM',-.40,'−0.40%']],'뉴욕 07시 35분 기준 · 전일 종가 대비')+splitBar('장전 등락 종목',62,165)]
- ]:[
- ['마감 16:00','코스피가 내린 날,<br>오른 종목이 더 많았다','삼성전자와 SK하이닉스가 2% 넘게 내렸지만, 코스피 상승 종목은 하락 종목보다 230개 많았습니다.','바이오와 배터리가 강했던 코스닥에 외국인과 기관의 매수세가 이어질까요?',
- twin(['코스피','−1.16%',kr[0],-1],['코스닥','+2.27%',kr[1],1],'전일 대비 등락률과 최근 30거래일 지수 흐름',splitBar('코스피 상승·하락 종목 수',548,318))],
- ['모닝 07:30','간밤의 반도체 약세,<br>한국장도 따라갈까?','미국 기술주가 약세로 돌아섰습니다. 필라델피아 반도체지수는 나스닥보다 1.33%p 더 내렸습니다. 전날 반등한 국내 반도체주에 시선이 쏠립니다.','제주반도체와 티에스이의 등락률을 코스닥과 비교합니다.',
- twin(['나스닥','−0.61%',kr[2],-1],['필라델피아 반도체','−1.94%',kr[3],-1],'미국 12월 29일 마감 · 전일 대비 등락률과 최근 30거래일 흐름')]
- ];
- const content={
-  '브리핑':briefs,
-  '실적':[[close,i?'영업이익이 늘어난<br>미국 기업은 몇 곳일까?':'영업이익이 늘어난 곳,<br>115곳 중 82곳',i?'3분기 영업이익을 전년과 비교할 수 있는 376개 종목 중 296개의 이익이 증가했습니다. 같은 기술주 안에서도 기업별로 차이가 컸습니다.':'3분기 잠정 영업이익을 비교할 수 있는 115개 종목 중 82개 종목에서 이익이 늘었습니다. 기업별로는 전년 동기와 직전 분기를 따로 비교합니다.','전년보다 성장한 기업도 바로 전 분기보다 이익이 줄었을 수 있습니다.',
-  i?bars('3분기 영업이익 · 전년 동기 대비',[['마이크로소프트',20.95],['알파벳',15.59],['애플',9.88],['메타',-36.75]],'미장 실적 시즌 · 2026년 3분기 사례'):bars('3분기 영업이익 · 직전 분기 대비',[['삼성전자',20,'+20.0%'],['SK하이닉스',37.6],['현대차',-6.1],['LG전자',-50.5]],'국장 실적 시즌 · 2026년 3분기 잠정 실적 사례')]],
-  '신용':[['2026. 12. 29','빚으로 산 주식이<br>어디서 더 늘었을까?','15거래일 동안 코스피 신용 잔고는 6.1%, 코스닥은 9.0% 늘었습니다. 전체 규모가 작은 코스닥에서 증가 속도는 더 빨랐습니다.','신용 잔고가 급감했던 날을 지수 급락일과 나란히 살펴봅니다.',twin(['코스피 신용','19.86조',credit[0],1],['코스닥 신용','6.43조',credit[1],1],'단위 조 원 · 15거래일 전부터의 신용 잔고')]],
-  '외국인':[[close,'외국인도 기관도<br>두 시장에서 엇갈렸다','코스피에서 외국인은 2,391억 원을 순매도했습니다. 코스닥에서는 외국인과 기관이 함께 사들였습니다.','하루의 매매와 여러 날 이어진 매수 흐름을 구분해 봅니다.',twin(['코스피 외국인','−2,391억',flow[0],-1],['코스닥 외국인','+691억',flow[1],1],'단위 억 원 · 최근 15거래일 일별 순매수액')]],
-  '반도체':[[close,'반도체 주가 옆에<br>메모리 가격을 놓다','DDR5 현물가가 49.14달러를 기록했습니다. AI 인프라 수요의 변화를 살피기 위해 메모리 가격과 AI 연산용 GPU 임대료를 추적합니다.','서버용 GPU 네 종의 임대료와 메모리 가격이 같은 방향으로 움직이는지 살펴봅니다.',`<h4>DDR5 16Gb 현물가</h4><strong class="bigValue">$49.14</strong>${spark(semi[i],'dram')}<p class="ref">최근 30개 관측값 · 4800/5600 세션 평균 · 달러</p>`]],
-  '수출':[['2026. 12. 21','수출액의 절반 가까이<br>반도체가 차지했다','12월 1일부터 20일까지의 잠정 수출액은 789억 달러입니다. 그중 반도체 수출액은 393억 달러로 약 49.8%를 차지했습니다.','조업일 수가 다른 달은 하루 평균 수출액으로 다시 비교합니다.',`<h4>월별 수출액 · 억 달러</h4><div class="trade">${ex.map(([m,t,s])=>`<div style="height:${t/Math.max(...ex.map(x=>x[1]))*100}%" title="${m} 전체 ${dec(t/100)} · 반도체 ${dec(s/100)}"><i style="height:${s/t*100}%"></i></div>`).join('')}</div><div class="counts"><span>2025. 12</span><span>2026. 11</span></div><p class="ref">진한색은 반도체, 옅은색은 그 외 품목입니다. 12월 잠정치는 월별 차트에서 제외했습니다.</p>`]],
-  'FOMC':[['2026. 12. 29','금리 결정 전에<br>시장은 무엇을 반영했나','연방기금 선물에서 추정한 1월 회의까지의 누적 인상 확률은 일주일 사이 82.7%에서 85.0%로 올랐습니다.','선물에서 계산한 시장의 기대치입니다. 실제 FOMC 결정과는 다를 수 있습니다.',`<h4>회의별 예상 금리 · 2027년</h4><div class="rates">${spark(rates.map(r=>r[1]),'rates')}<div class="counts">${rates.map(([d,v])=>`<span>${+d.slice(5,7)}월<b>${dec(v,2)}%</b></span>`).join('')}</div></div><p class="ref">30일 연방기금 선물 기준 · 첫 다섯 회의</p>`]],
-  '섹터':[[close,'지수 뒤에 숨은<br>업종별 온도 차','에너지와 부동산 업종의 하루 등락률 차이는 2.33%p였습니다. 같은 날 주식을 보유해도 어떤 업종에 속하느냐에 따라 결과가 달랐습니다.','하루부터 연초 이후까지 기간을 바꿔 주도 업종이 유지되는지 봅니다.',bars('업종별 등락률',[...sectors.slice(0,2),...sectors.slice(-3)],'분석 대상 종목 동일 가중 · 상위 2개와 하위 3개 업종')]],
-  'ETF':[['2026. 12. 28','ETF가 담은 종목과<br>덜어낸 종목','27개 ETF의 보유 내역을 비교했습니다. 메타와 알파벳의 보유량은 늘고, 브로드컴과 엔비디아의 보유량은 줄었습니다.','테마별 등락률과 보유 종목 변화를 함께 비교합니다.',bars('ETF 보유 변동 추정액 · 백만 달러',[['META',41,'+41.0'],['GOOGL',20.8,'+20.8'],['AVGO',-58.5,'−58.5'],['NVDA',-53.8,'−53.8']],'12월 24일 대비 28일 · 추정 금액')]],
-  '옵션':[['2026. 11. 19','만기 하루 전,<br>어느 가격에 몰렸을까?','11월 20일 만기를 앞두고 S&P 500의 콜과 풋이 모두 7,200선에 집중됐습니다. 당시 지수는 7,175.83으로 마감했습니다.','가까운 만기와 30일 구간을 나눠 행사 가격별로 살펴봅니다.',`<h4>S&P 500 · 11월 20일 만기</h4><strong class="bigValue">7,200</strong><p>콜·풋 집중 가격</p><p class="ref">11월 19일 마감 자료로 구성한 과거 사례입니다.</p>`]],
-  '장세 신호':[[close,'지수와 종목은<br>같이 움직였을까?','분석 대상 중 종가가 20일선과 200일선 아래에 있는 종목의 비율을 비교합니다. 단기 반등이 장기 흐름에서도 보이는지 확인할 수 있습니다.','그래프를 움직이거나 방향키로 거래일별 수치를 확인하세요.',null]]
- };
- return (i?['브리핑','실적','섹터','ETF','옵션','반도체','FOMC','장세 신호']:['브리핑','실적','신용','외국인','반도체','수출','FOMC','장세 신호']).map(name=>[name,content[name]]);
+function curves(root,days,lines,fmt,readout,tick=md,marks=[]){
+ plotAt('market',root,days.length,({axis,scale,trace,add,X,bottom,margin,right,line,label,small})=>{
+  const y=scale(lines.flat(),fmt,12,bottom,small?3:4);
+  if(Math.min(...lines.flat())<0&&Math.max(...lines.flat())>0)add(line(margin,y(0),right,y(0),'var(--muted)',1,'stroke-dasharray="4 5"'));
+  lines.forEach((s,j)=>trace(s,y,col(j),lines.length===1));
+  for(const [k,m] of marks){
+   const a=X(k),b=y(lines[m][k]);
+   add(`<circle cx="${a}" cy="${b}" r="4" fill="var(--surface)" stroke="${col(m)}" stroke-width="2.5"/>`)
+  }
+  axis(days,tick)
+ },readout)
 }
+
+const chapter=(id,name,m,d)=>`<div class="deck"><h2><span>0${id}</span>${name}</h2><small><a href="${service(m)}" target="_blank" rel="noopener">${m.city} · ${m.name}</a>　${stamp(d)} 기준</small></div>`;
+function marketDesk(i,m){
+ const S=samples,date=S.dates[i];
+ const labels=i?['브리핑','실적','섹터','ETF','옵션','반도체','FOMC','장세 신호']:['브리핑','실적','신용','외국인','반도체','수출','FOMC','장세 신호'];
+ const topics=$('.topics'),left=$('.commentary'),right=$('.evidence'),grid=left.parentElement;
+ topics.innerHTML=labels.map((t,k)=>`<button data-topic="${k}">${t}</button>`).join('');
+ let topic=!i&&location.hash==='#credit'?2:0,settings={};
+ function pick(group,names,key,initial=0){
+  settings[key]??=initial;
+  return tabSet(group,names,settings[key],'data-'+key)
+ }
+ function note(head,body,tail='',tools=''){
+  left.innerHTML=`${tools}<h3>${head}</h3>${body?`<p class="lede">${body}</p>`:''}${tail}`;
+ }
+ function pane(name,tools,inside,source){
+  right.innerHTML=`<div class="vizHead"><h4>${name}</h4>${tools}</div>${inside}<div class="origin">${source}</div>`
+ }
+ function time(d){$('.researchTop').innerHTML=chapter(1,'시장 리서치',m,d)}
+ function delta(prices){return prices.map(v=>100*(v/prices[0]-1))}
+ function compare(title,tools,days,lines,names,fmt,foot,tick=md,marks=[]){
+  pane(title,tools,`<div class="scrub"></div>${chartBox(title+' 시점 선택')}`,foot);
+  curves(right.querySelector('.lensGraph'),days,lines,fmt,j=>{
+   const text=names.map((n,t)=>keyLine(t,n+' '+fmt(lines[t][j]))).join('');
+   const probe=right.querySelector('.scrub');
+   probe.innerHTML=`<time>${tick(days[j])}</time>${text}`;
+   return probe.innerText
+  },tick,marks)
+ }
+ function rank(title,tools,rows,unit,foot,n=1){
+  const max=Math.max(...rows.map(r=>Math.abs(r[1])),.001);
+  pane(title,tools,`<div class="rankList">${rows.map(([name,v])=>`<div class="${tone(v)}"><span>${name}</span><div><i style="width:${50*Math.abs(v)/max}%"></i></div><b>${signed(v,n)}${unit}</b></div>`).join('')}</div>`,foot)
+ }
+ function brief(){
+  const options=pick('브리핑 선택',['마감','모닝'],'issue');
+  const am=settings.issue;
+  if(i&&am){
+   note('개장 전부터 힘이 빠진<br>미국 증시','장전 등락이 집계된 241개 종목 가운데 165개가 하락했습니다.',splitBar('장전 등락 종목',62,165),options);
+   rank('장전 ETF 등락률','',[['SPY',-.13],['QQQ',-.37],['IWM',-.40]],'%','뉴욕 07시 35분 · 전일 종가 대비',2);return
+  }
+  const rows=S.indices[i].slice(am*2,am*2+2);
+  const names=i?['S&P 500 · SPY','나스닥 100 · QQQ']:am?['나스닥','필라델피아 반도체']:m.indices;
+  const copy=i?['에너지가 버틴 날,<br>반도체는 약세','에너지 업종은 평균 1.39% 올랐고, 반도체 ETF인 SOXX는 1.85% 내렸습니다.']:am?['간밤의 미국 증시,<br>반도체가 더 밀렸다','필라델피아 반도체지수가 나스닥보다 1.33%p 더 내렸습니다.']:['코스피는 하락,<br>코스닥은 2%대 상승','삼성전자와 SK하이닉스가 나란히 2% 넘게 내렸습니다. 두 지수의 등락률 차이는 '+dec(rows[1].pct-rows[0].pct,2)+'%p였습니다.'];
+  note(...copy,`<div class="pairRows">${rows.map((r,k)=>quoteLine(names[k],(i?'$':'')+dec(r.value,2),rateLabel(r.pct,2),k)).join('')}</div>`,options);
+  const series=rows.map(r=>delta(r.spark)),days=S.indexDays[i||am];
+  compare('최근 30거래일 누적 등락률','',days,series,names.map(n=>n.split(' · ').at(-1)),n=>rateLabel(n),am?'미국 12월 29일 마감 · 첫 거래일 종가 기준':i?'SPY와 QQQ의 첫 거래일 종가 기준':'코스피와 코스닥의 첫 거래일 종가 기준');
+ }
+ function margin(){
+  const c=S.credit;
+  time(c.days.at(-1));
+  const range=pick('비교 기간',['15일','60일','120일','전체'],'span');
+  const count=[16,61,121,c.days.length][settings.span],days=c.days.slice(-count);
+  const switcher=pick('비교할 지표',['증가율','잔고','시총 대비','지수'],'metric');
+  const names=['코스피','코스닥'];
+  const balances=c.markets.map(v=>v.credit.slice(-count));
+  const total=k=>balances[0].at(k)+balances[1].at(k);
+  const change=total(-1)-total(0);
+  const marks=[];
+  c.markets.forEach(({drop},m)=>drop.forEach(r=>{const k=r.i-c.days.length+count;if(k>=0)marks.push([k,m])}));
+  const mode=settings.metric;
+  const series=[balances.map(delta),balances,c.markets.map(v=>v.ratio.slice(-count)),c.markets.map(v=>delta(v.idx.slice(-count)))][mode];
+  const showDay=d=>count>125?d.slice(2,4)+'.'+md(d):md(d);
+  const gap=delta(balances[1]).at(-1)-delta(balances[0]).at(-1);
+  note('신용융자 잔고', '',`<div class="mainQuote">${dec(total(-1),2)}<small>조 원</small></div>
+   <p class="changeLine">${count-1}거래일간 <b class="${tone(change)}">${signed(change,2)}조 원</b></p>
+   <div class="pairRows">${balances.map((a,k)=>quoteLine(names[k],dec(a.at(-1),3)+'조',rateLabel(delta(a).at(-1)),k)).join('')}</div>
+   <p class="dataNote">${gap>=0?"코스닥":"코스피"} 신용 잔고 증가율이 ${dec(Math.abs(gap))}%p 더 높습니다.</p>`,switcher);
+  compare(['신용 잔고 증가율','시장별 잔고','시가총액 대비 신용 잔고','지수 등락률'][mode],range,days,series,names,mode===1?n=>dec(n,3)+'조':mode===2?n=>dec(n,2)+'%':n=>rateLabel(n),`${showDay(days[0])} – ${showDay(days.at(-1))} · ${mode===1?'단위 조 원':mode===2?'잔고 / 시가총액':'첫 거래일 대비'}${marks.length&&mode<2?' · 원 표시는 신용 잔고가 하루 3% 이상 줄어든 날':''}`,showDay,mode>=2?[]:marks)
+ }
+ function foreign(){
+  const f=S.flow,tools=pick('매매 주체',['외국인','기관','개인'],'actor');
+  const ranges=pick('누적 기간',['5일','20일','60일'],'span',1),n=[5,20,60][settings.span];
+  const a=f[['frgn','inst','ind'][settings.actor]];
+  const sum=a.map(v=>{let acc=0;return v.slice(-n).map(x=>acc+=x)});
+  const who=['외국인','기관','개인'][settings.actor];
+  time(f.days.at(-1));
+  note(who+' 순매수','',`<div class="pairRows">${a.map((v,k)=>quoteLine(m.indices[k],signed(v.at(-1),0)+'억',v.at(-1)<0?'순매도':'순매수',k)).join('')}</div><p class="dataNote">${md(f.days.at(-1))} 하루 기준 · 단위 억 원</p>`,tools);
+  compare(n+'일 누적 순매수',ranges,f.days.slice(-n),sum,m.indices,n=>signed(n,0)+'억','선택 기간의 순매수액 합계 · 단위 억 원')
+ }
+ function chips(){
+  const chips=S.chips[i],keys=Object.keys(chips);
+  const names=['DDR5','B300','B200','H200','RTX PRO 6000'].filter(k=>keys.includes(k));
+  const tools=pick('반도체 지표',names,'chip'),k=names[settings.chip],data=chips[k],v=data.at(-1)[1];
+  time(data.at(-1)[0]);
+  note(k==='DDR5'?'DDR5 현물가':k+' 임대료','',`<div class="mainQuote">$${dec(v,2)}</div><p class="changeLine">직전 관측 대비 ${rateLabel((v/data.at(-2)[1]-1)*100,2)}</p><p class="dataNote">${k==='DDR5'?'16Gb 4800/5600 세션 평균':'GPU 한 대의 시간당 최저 지역 임대료'}</p>`);
+  pane('메모리와 GPU',tools,`<div class="scrub"></div>${chartBox('가격 조회')}`,'최근 '+data.length+'개 관측값 · 달러');
+  curves(right.querySelector('.lensGraph'),data.map(r=>r[0]),[data.map(r=>r[1])],v=>'$'+dec(v,2),j=>{const t=stamp(data[j][0])+'　$'+dec(data[j][1],3);right.querySelector('.scrub').textContent=t;return t})
+ }
+ function exportsPanel(){
+  const p=S.partial;time(p.pub);
+  note('수출액 중 반도체 비중','',`<div class="mainQuote">${dec(p.semi/p.exp*100)}%</div><p class="changeLine">${+p.ym.slice(4)}월 ${p.days} 잠정치</p><div class="pairRows">${quoteLine('전체 수출',dec(p.exp/100,1)+'억 달러',rateLabel(p.exp_yoy))}${quoteLine('반도체',dec(p.semi/100,1)+'억 달러',rateLabel(p.semi_yoy),1)}</div><p class="dataNote">증감률은 전년 동기 대비</p>`);
+  compare('월별 수출액','',S.exports.map(r=>r[0]),[1,2].map(k=>S.exports.map(r=>r[k]/100)),['전체','반도체'],v=>dec(v,0)+'억','월간 확정치 · 달러 · 당월 잠정치 제외',m=>m.slice(2,4)+'.'+m.slice(4))
+ }
+ function fed(){
+  const a=S.rates,r=a[0];time(S.fed);
+  note('다음 FOMC 금리 인상 확률','',`<div class="mainQuote">${dec(r.hike)}%</div><p class="changeLine">${stamp(r.end)} 회의 · 일주일 전 ${dec(r.hike_wk)}%</p><p class="lede">연방기금 선물 가격에 반영된 시장의 기대입니다. 실제 금리 결정과 다를 수 있습니다.</p>`);
+  compare('회의별 예상 금리','',a.map(r=>r.end),['rate','rate_wk'].map(k=>a.map(r=>r[k])),['이번 주','지난주'],v=>dec(v,2)+'%','30일 연방기금 선물 기준 · 2027년 회의')
+ }
+ function earnings(){
+  const [n,up]=S.earnCount[i],options=pick('실적 비교',i?['전년 동기','직전 분기']:['2분기','3분기'],'earn',i?0:1);
+  note('영업이익이 늘어난 종목','',`<div class="mainQuote">${up}개<small> / ${n}개</small></div><p class="changeLine">2026년 3분기 · 전년 동기 대비</p><div class="profitMeter"><i style="width:${up/n*100}%"></i></div><p class="dataNote">${m.name} 분석 종목 중 전년 실적과 비교 가능한 종목 기준</p>`);
+  rank(i?'3분기 영업이익':'영업이익 증감률',options,S.earnings[i].map(row=>[row[0],row[settings.earn+1]]),'%',i?'2026년 3분기 · 선택한 기간 대비':'2026년 기업별 영업이익 · 직전 분기 대비',i?2:1)
+ }
+ function sector(){
+  const a=S.sectors;
+  note('업종별 등락률','',`<div class="mainQuote">${dec(a[0][1]-a.at(-1)[1],2)}<small>%p</small></div><p class="changeLine">${a[0][0]}와 ${a.at(-1)[0]}의 하루 등락률 차이</p>`);
+  rank('미국 11개 업종','',a,'%','분석 대상 종목 동일 가중 · 전일 대비',2)
+ }
+ function funds(){
+  const tools=pick('보유 변동 기간',['하루','1주','1개월'],'fund');
+  const f=S.funds[settings.fund];time(S.etfDate);
+  note('ETF 보유 종목 변화',f.n+'개 ETF가 보유량을 늘리거나 줄인 종목을 추정 금액순으로 비교합니다.',`<p class="dataNote">${stamp(f.base)} 대비 · 백만 달러</p>`);
+  rank('보유 변동 추정액',tools,f.values.map(([t,v])=>[t,v/1e6]),'','증가·감소 상위 각 4종목')
+ }
+ function options(){
+  const o=S.options,tools=pick('옵션 만기',['최근 만기','30일'],'expiry'),q=o.views[settings.expiry];
+  time(o.d);
+  note('S&P 500 옵션','',`<div class="mainQuote">${dec(o.s,2)}</div><p class="changeLine">지수 종가 · 과거 사례</p><div class="pairRows">${quoteLine('콜 집중',dec(q.cw,0),'',0)}${quoteLine('풋 집중',dec(q.pw,0),'',1)}</div>`);
+  const a=q.r.slice().reverse();
+  compare('행사가별 감마',tools,a.map(r=>r[0]),[1,2].map(k=>a.map(r=>r[k]/1e8)),['콜','풋'],v=>signed(v,1)+'억',md(o.ev)+' 만기부터 '+q.ne+'개 만기 · 단위 억 달러',v=>dec(v,0))
+ }
+ function render(key){
+  clearPlot('market');time(date);
+  const terminal=labels[topic]==='장세 신호';
+  for(const el of [left,right])el.hidden=terminal;
+  $('.terminal').hidden=!terminal;
+  grid.classList.toggle('signals',terminal);
+  left.innerHTML='';right.innerHTML='';
+  if(terminal){left.hidden=false;note('이동평균선 아래에 있는 종목','20일선과 200일선 아래에 있는 종목 비율을 거래일별로 비교합니다.')}
+  else ({'브리핑':brief,'신용':margin,'외국인':foreign,'실적':earnings,'수출':exportsPanel,'FOMC':fed,'반도체':chips,'섹터':sector,'ETF':funds,'옵션':options})[labels[topic]]();
+  grid.querySelectorAll('.switches button').forEach(b=>b.onclick=()=>{
+   const name=Object.keys(b.dataset)[0];
+   settings[name]=+b.dataset[name];render(name)
+  });
+  if(key)grid.querySelector('[data-'+key+'][aria-pressed=true]')?.focus({preventScroll:true})
+ }
+ all('[data-topic]').forEach((el,j)=>el.onclick=()=>{
+  topic=j;settings={};all('[data-topic]').forEach((b,k)=>b.setAttribute('aria-pressed',j===k));render()
+ });
+ all('[data-topic]').forEach((b,k)=>b.setAttribute('aria-pressed',k===topic));
+ render()
+}
+
+// The vertical scale uses the same reference price for both percentage legs.
+// Labels move independently of their price marks when two levels are close.
+function priceLadder(root,stock,fmt,ref){
+ const [low,high,eq,from,to]=stock.zone;
+ const {target,stop,entry,ma,zones,time}=stock.plan;
+ const green='#55e2b4',red='#ff8c90',amber='#ffd074',white='#f6fbff',ink='#b4c9e1',blue='#7abaff';
+ const svg=root.querySelector('svg');
+ clearPlot('stock');
+ function draw(){
+  if(!root.isConnected){if(plotOwners.get('stock')===observer)clearPlot('stock');return}
+  const W=root.clientWidth,H=root.clientHeight;
+  if(!W||!H)return;
+  const narrow=W<485,small=W<333;
+  const fs=Math.min(18,Math.max(11,Math.min(14,W/28.5),W/43));
+  const bx=Math.round(W*(narrow?.305:.33)),bw=Math.round(W*(narrow?.19:.194)),ex=bx+bw;
+  const left=bx-(narrow?9:20),right=ex+(narrow?12:22),rail=W-fs*2.24;
+  const min=Math.min(low,stop,ref,entry??ref,...zones.map(z=>z[1]));
+  const max=Math.max(high,target,ref,entry??ref,...zones.map(z=>z[2]));
+  const pad=fs*1.7;
+  const Y=v=>pad+(max-v)/(max-min)*(H-2*pad);
+  const label=(x,y,txt,anchor,fill=ink,weight=550,size=fs,attr='')=>
+   `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="central" font-size="${size}" fill="${fill}" font-weight="${weight}" stroke="none" ${attr}>${txt}</text>`;
+  const path=(d,c,width=1,dash='')=>`<path d="${d}" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash||'none'}" fill="none"/>`;
+  const bar=(a,b,c,attrs='')=>`<rect x="${bx}" y="${Y(a)}" width="${bw}" height="${Y(b)-Y(a)}" fill="${c}" stroke="none" ${attrs}/>`;
+  let art=bar(high,eq,'#42232f')+bar(eq,low,'#123c36')+bar(to,from,'#226055');
+  const L=[],R=[],cuts=[];
+  for(const [kind,lo,hi] of zones){
+   const type=kind==='오더블록'?'OB':kind;
+   const pair=fmt(lo)+'~'+fmt(hi);
+   const rows=!narrow&&pair.length<=15?[type+' '+pair]:pair.length<14?[type,pair]:[type,fmt(lo)+'~',fmt(hi)];
+   L.push({y:Y((lo+hi)/2),rows,c:blue});
+   art+=`<rect x="${bx+3}" y="${Y(hi)}" width="${bw-6}" height="${Y(lo)-Y(hi)}" fill="#529efc" fill-opacity=".16" stroke="#61aafc" stroke-dasharray="4 3" stroke-width="1.3"/>`
+  }
+  for(const [name,v] of [['고점',high],['EQ',eq],['저점',low]]){
+   const y=Y(v);
+   L.push({y,rows:[name+' '+fmt(v)],c:ink});
+   if(name==='EQ')art+=path(`M${bx} ${y}H${ex}`,ink,1,'3 4')
+  }
+  function level(key,v,c,bold=false,dashed=false){
+   if(!Number.isFinite(v))return;
+   const y=Y(v);
+   const title=key+' '+fmt(v);
+   R.push({y,rows:[title],c,bold});
+   cuts.push(y);
+   art+=path(`M${bx-(bold?7:3)} ${y}H${ex+5}`,c,bold?2.7:1.4,dashed?'3 3':'');
+   if(bold)art+=`<circle cx="${ex+5}" cy="${y}" r="${fs*.32}" fill="${c}" stroke="none"/>`
+  }
+  for(const [n,v] of Object.entries(ma)){
+   if(v>=min&&v<=max)level('MA'+n,v,'#9db4d0',false,true)
+  }
+  level('목표',target,green,true);
+  level('손절',stop,red,true);
+  if(entry!==ref)level('진입',entry,amber);
+  level(time?'현재가':entry===ref?'종가·진입':'종가',ref,white,true);
+  function place(items,isLeft){
+   const space=fs*1.16;
+   const anchor=isLeft?'end':'start',x=isLeft?left:right;
+   items.sort((a,b)=>a.y-b.y);
+   let pos=1;
+   items.forEach(it=>{
+    it.h=it.rows.length*space;it.at=Math.max(it.y,pos+it.h/2);
+    pos=it.at+it.h/2+fs*.33
+   });
+   pos=H-1;
+   for(let k=items.length-1;k>=0;k--){
+    const it=items[k];it.at=Math.min(it.at,pos-it.h/2);pos=it.at-it.h/2-fs*.33
+   }
+   for(const {y,at,rows,c,bold} of items){
+    if(isLeft||Math.abs(y-at)>1){
+     const a=isLeft?bx:ex+5,b=isLeft?x+3:x-3;
+     art+=path(`M${a} ${y}L${b} ${at}`,c,.85)
+    }
+    rows.forEach((txt,j)=>{
+     const size=Math.min(fs,(isLeft?left:rail-fs*1.82-right)/(txt.length*.58+(txt.includes('종가·')?1.6:txt.search(/[가-힣]/)>=0?.8:0)));
+     art+=label(x,at+(j-(rows.length-1)/2)*space,txt,anchor,c,bold?800:c===amber?730:560,size)
+    })
+   }
+  }
+  place(L,true);place(R,false);
+  function zone(name,a,b,color){
+   const y0=Y(a),y1=Y(b),center=(y0+y1)/2;
+   const edges=[y0,...cuts.filter(y=>y>y0&&y<y1).sort((x,y)=>x-y),y1];
+   let best=center,room=0;
+   for(let k=1;k<edges.length;k++){
+    const height=edges[k]-edges[k-1];
+    if(height>room){room=height;best=(edges[k]+edges[k-1])/2}
+   }
+   const size=Math.min(fs*.93,bw/5.35);
+   if(room>size*1.16)art+=label(bx+bw/2,best,name,'middle',color,740,size,'style="paint-order:stroke;stroke:'+(name==='프리미엄'?'#42232f':name==='OTE'?'#226055':'#123c36')+';stroke-width:2.5"');
+   else if(name==='OTE')art+=label(bx+bw/2,center,name,'middle',white,770,size,'style="paint-order:stroke;stroke:#204e50;stroke-width:3"')
+  }
+  zone('프리미엄',high,eq,'#ffa9ab');zone('디스카운트',from,low,'#87e6c9');zone('OTE',to,from,'#9bf0dc');
+  for(const [v,c] of [[target,green],[stop,red]]){
+   const y=Y(v),r=Y(ref);
+   art+=path(`M${rail} ${y}V${r}`,c,1.7,'3 4');
+   const value=rateLabel(100*(v/ref-1));
+   art+=label(rail,(y+r)/2,value,'middle',c,820,fs*(small?.92:1),'style="stroke:var(--surface);paint-order:stroke;stroke-width:6"')
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=art
+ }
+ const observer=new ResizeObserver(draw);
+ plotOwners.set('stock',observer);observer.observe(root);draw()
+}
+function instrumentDesk(i,m){
+ const batch=samples.stocks[i];
+ const price=(n,unit=true)=>i?'$'+dec(n,2):dec(n,0)+(unit?'원':'');
+ const fmt=n=>dec(n,i?2:0);
+ let which=0,tool=location.hash==='#kdj'?0:1,chart=0;
+ $('.method').innerHTML=`<div class="desk">${chapter(2,'종목 분석',m,batch[0].days.at(-1))}
+  <div class="controls">${tabSet('종목 선택',batch.map(s=>s.name),which,'data-equity')}${tabSet('분석 기법',['L2 KDJ','ICT 트레이딩'],tool,'data-tool')}</div>
+  <div class="technical"></div></div>`;
+ const host=$('.technical');
+ const trend=t=>({bearish:'하락',bullish:'상승',neutral:'중립'})[t]||'자료 없음';
+ function paintChart(){
+  const s=batch[which],close=s.price.at(-1),diff=close-s.price.at(-2);
+  const [lo,hi,eq,lower,upper]=s.zone;
+  const showMap=tool&&!chart,pl=s.plan,quoted=showMap&&pl.time;
+  const ref=quoted?pl.quote:close;
+  const base=quoted?'현재가':'종가';
+  const flags=[...s.b,...s.s].sort((a,b)=>a-b);
+  const last=flags.at(-1),kind=s.b.includes(last)?'B':'S';
+  const band=ref<lower?'하단보다 '+price(lower-ref)+' 아래':ref>upper?'상단보다 '+price(ref-upper)+' 위':'구간 안';
+  const pos=Math.max(0,Math.min(100,100*(ref-lo)/(hi-lo)));
+  const dates=s.days.slice(tool?-15:-60);
+  const stats=tool?
+   `<div class="indicator"><span>되돌림 구간 · OTE <b>${base} · ${band}</b></span><strong>${price(lower,false)} – ${price(upper)}</strong>
+    ${showMap?'':`<div class="zoneRule" aria-hidden="true"><i style="left:${pos}%"></i></div>
+    <div class="extremes"><span>저점 ${price(lo)}</span><span>고점 ${price(hi)}</span></div>`}</div>
+    <dl class="metrics">${stat('가격 위치',ref<eq?'디스카운트':'프리미엄')}${stat('ICT 등급',s.grade)}${stat('일봉 구조',trend(s.daily))}${s.h4?stat('4시간봉 구조',trend(s.h4)):''}</dl>`:
+   `<div class="indicator"><span>L2 KDJ · 일봉 <b>18 · 4 · 4</b></span><dl class="kdjValues">${stat('J',dec(s.j.at(-1)))}${stat('K',dec(s.k))}${stat('D',dec(s.d))}</dl></div>
+    <dl class="metrics">${stat('최근 신호',last==null?'60일 내 없음':md(s.days[last])+'　'+kind)}${stat('38일 최저가',price(s.low38))}${stat('거래량 / 20일 평균',dec(s.vol,2)+'배')}</dl>`;
+  const priceLine=quoted?`<div class="daily">${pl.time} 시세 <span>정규장 종가 ${price(close)}</span></div>`:
+   `<div class="daily ${tone(diff)}">${signed(diff,i?2:0)} (${rateLabel(diff/s.price.at(-2)*100,2)}) <span>전일 대비</span></div>`;
+  const mapControls=tool?tabSet('차트 선택',['가격 지도','일봉'],chart,'data-view'):'';
+  const explanation=pl.derived?'스윙 저점과 고점으로 추정한 목표·손절 예시입니다.':(quoted?pl.time+' 시세':'기준일 종가')+' 대비 목표·손절까지의 등락률입니다.';
+  host.innerHTML=`<div class="security">
+   <h3>${s.name} <small>${s.code}</small></h3>
+   <div class="mainQuote">${price(ref)}</div>
+   ${priceLine}
+   ${stats}${mapControls}</div>
+   <div class="chartShelf">
+    ${showMap?`<div class="levelMap"><svg role="img" aria-label="${s.name} ICT 가격 지도 · ${base} ${price(ref)}${pl.entry?' · 진입 '+price(pl.entry):''} · 목표 ${price(pl.target)} · 손절 ${price(pl.stop)}"></svg></div>
+    <p class="origin mapNote">${explanation}</p>`:`<div class="chartLabels">${tool?keyLine(2,'되돌림 구간')+'<span class="dashed">중간값</span>':keyLine(0,'종가')+keyLine(1,'J선')+keyLine(2,'38일 저점 지표')}</div>
+    <div class="scrub"></div>
+    ${chartBox(s.name+' '+(tool?'시가·고가·저가·종가':'종가와 J값')+' 거래일 선택',tool?'stockGraph ohlc':'stockGraph')}
+    <p class="origin">${tool?'최근 15거래일 · 금색 띠는 고점에서 상승폭의 62~79%를 되돌린 구간입니다.':'B는 J선이 0을 위로, S는 100을 아래로 통과한 날입니다.'}</p>
+   `}</div>`;
+  host.querySelectorAll('[data-view]').forEach((b,k)=>b.onclick=()=>{
+   chart=k;paintChart();host.querySelector('[data-view][aria-pressed=true]').focus({preventScroll:true})
+  });
+  if(showMap){priceLadder(host.querySelector('.levelMap'),s,fmt,ref);return}
+  const cursor=host.querySelector('.scrub');
+  plotAt('stock',host.querySelector('.stockGraph'),dates.length,({add,X,margin,right,bottom,small,scale,axis,label,trace,line,dx,priceAt})=>{
+   axis(dates,md);
+   if(!tool){
+    const top=Math.round(bottom*.5);
+    const y=scale(s.price,fmt,9,top-5,2);
+    trace(s.price,y,col(0));
+    const max=Math.max(...s.j,100),min=Math.min(...s.j,0),amp=Math.max(1,...s.w);
+    const osc=v=>bottom-6-(v-min)*(bottom-top-32)/(max-min);
+    [0,100].forEach(v=>add(line(margin,osc(v),right,osc(v),'#6e89a6',1,'stroke-dasharray="4 4"')+label(right+10,osc(v)+4,v)));
+    s.w.forEach((v,k)=>{if(v>0)add(line(X(k),bottom,X(k),bottom-v/amp*(bottom-top-29),col(2),Math.max(1.8,dx*.4),'opacity=".75"'))});
+    trace(s.j,osc,col(1));
+    const badges=[];
+    flags.forEach(k=>{
+     const buy=s.b.includes(k),x=X(k),color=buy?'#58dfba':'#ff9088',Y=y(s.price[k]);
+     const r=small?7.4:10;
+     const direction=Y<32?1:-1;
+     const pos=[direction,-direction,2*direction,-2*direction,3*direction,-3*direction].map(v=>Y+v*(r+11)).find(p=>p>=r+1&&p<=top+2&&badges.every(([a,b])=>Math.hypot(x-a,p-b)>r*2+2))??Y+direction*20;
+     badges.push([x,pos]);
+     add(line(x,top+9,x,bottom,color,1,'opacity=".42" stroke-dasharray="3 4"')+line(x,Y,x,pos,color,1.5)+
+     `<circle cx="${x}" cy="${Y}" r="3.5" fill="${color}"/><circle cx="${x}" cy="${pos}" r="${r}" fill="${color}"/>`+label(x,pos+(small?3.3:4),buy?'B':'S','#0c1b2d','middle',840));
+    })
+   }else{
+    const y=scale([...s.candles.flat(),lower,upper,eq],fmt,10,bottom,small?4:5);
+    add(`<rect x="${margin}" width="${right-margin}" y="${y(upper)}" height="${y(lower)-y(upper)}" fill="#f2b339" fill-opacity=".18" stroke="none"/>`);
+    [lower,upper].forEach(v=>add(line(margin,y(v),right,y(v),col(2),1,'opacity=".85"')));
+    add(line(margin,y(eq),right,y(eq),'#e4ecfc',1.2,'stroke-dasharray="5 4"'));
+    priceAt(k=>{
+     const [o,,,c]=s.candles[k];
+     return [fmt(c),y(c),o===c?'#dfebfb':o<c?'#ff938d':'#87caff']
+    });
+    s.candles.forEach(([o,h,l,c],k)=>{
+     const ink=o===c?'#dfebfb':o<c?'#ff837d':'#70b6ff',x=X(k);
+     add(line(x,y(h),x,y(l),ink,1.5)+`<rect x="${x-dx*.27}" y="${Math.min(y(o),y(c))}" width="${dx*.54}" height="${Math.max(1.5,Math.abs(y(o)-y(c)))}" fill="${ink}" stroke="none"/>`)
+    });
+   }
+  },j=>{
+   const values=tool?s.candles[j].map((n,k)=>['시가','고가','저가','종가'][k]+' '+fmt(n)):['종가 '+price(s.price[j]),'J '+dec(s.j[j])+(flags.includes(j)?(s.b.includes(j)?' · B':' · S'):'')];
+   cursor.innerHTML=`<time>${md(dates[j])}</time>${values.map(v=>'<span>'+v+'</span>').join('')}`;
+   return stamp(dates[j])+' '+values.join(', ')
+  })
+ }
+ for(const [attr,set] of [['equity',k=>which=k],['tool',k=>{tool=k;chart=0}]]){
+  const buttons=all('[data-'+attr+']');
+  buttons.forEach((b,k)=>b.onclick=()=>{
+   set(k);buttons.forEach((a,j)=>a.setAttribute('aria-pressed',j===k));paintChart()
+  })
+ }
+ paintChart();
+ const hash=location.hash;
+ const section={'#ict':'.method','#kdj':'.method','#credit':'.research'}[hash];
+ if(!i&&section){
+  const el=$(section);
+  document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+   if(el.isConnected&&location.hash===hash)el.scrollIntoView({block:'start',behavior:'instant'})
+  }))
+ }
+}
+
 // Compact names keep the comparison column easy to scan. Show the original title in the open detail.
 const strategySummaries={
  rev_1w:['1주 단기 반전','지난주 하락 폭이 가장 컸던 종목을 매주 새로 골라 반등 여부를 살핍니다.'],
@@ -75,55 +493,11 @@ const strategySummaries={
 };
 
 function assembleResearch(i,m){
- const date=i?'2026. 12. 29':'2026. 12. 30';
- const storiesHere=stories(i);
+ const date=stamp(samples.dates[i]);
  const buttons=(arr,attr)=>arr.map(([label],k)=>`<button ${attr}="${k}" aria-pressed="false">${label}</button>`).join('');
- $('.topics').innerHTML=buttons(storiesHere,'data-topic');
  const press=(selector,k)=>all(selector).forEach((el,j)=>el.setAttribute('aria-pressed',j===k));
- function read(index,edition=0){
-  const list=storiesHere[index][1], [time,head,body,point,figure]=list[edition];
-  $('.researchTop').innerHTML=topLine(1,'시장 리서치',m,index?time:date);
-  press('[data-topic]',index);
-  if(!index && $('.issues')?.dataset.cityKey!==m.key){
-   $('.commentary').innerHTML=`<div class="issues" data-city-key="${m.key}" role="group" aria-label="브리핑 선택">${buttons(list,'data-issue')}</div><div class="article"></div>`;
-   all('[data-issue]').forEach((el,k)=>el.onclick=()=>read(0,k));
-  }
-  if(index) $('.commentary').innerHTML='<div class="article"></div>';
-  press('[data-issue]',edition);
-  $('.article').innerHTML=`<h3>${head}</h3><p>${body}</p><aside><b>${index?'읽는 법':'다음 장에서 볼 것'}</b>${point}</aside>`;
-  $('.evidence').innerHTML=figure||'';
-  $('.evidence').hidden=!figure;
-  $('.terminal').hidden=!!figure;
- }
- all('[data-topic]').forEach((el,k)=>el.onclick=()=>read(k));
- read(0);
- const stock=i?'바이오마린':'삼성전자';
- const te=samples.tech[i];
- $('.method').innerHTML=`<div class="desk">${topLine(2,'종목 분석',m,date)}
-  <div class="reading"><div class="case">
-  <b>${stock}　·　${i?'BMRN':'005930'}</b>
-  <h3>${i?'되돌림 구간 도달,<br>추세도 바뀌었을까?':'실적 1위인데,<br>왜 관심 종목에 남았나?'}</h3>
-  <div class="benchmark" style="--progress:${i?(te.bars.at(-1)[4]-te.ote[0])/(te.ote[1]-te.ote[0])*100:41}%">
-   ${i?`<div><span>종가 <b>$${dec(te.bars.at(-1)[4],2)}</b></span><span>ICT 되돌림 구간</span></div>
-   <div class="meter priceBand" aria-hidden="true"></div>
-   <div><span>$${dec(te.ote[0],2)}</span><span>$${dec(te.ote[1],2)}</span></div>`:
-   `<div><span>12개월 상대강도 <b>41점</b></span><span>진입 기준 <b>75점</b></span></div>
-   <div class="meter" aria-hidden="true"></div>
-   <div><span>0</span><span>100</span></div>`}
-  </div>
-  <aside><b>${i?'ICT 트레이딩':'장기 투자'} · 조건 점검</b>${i?'가격대 도달　/　4시간봉 추세 전환 미확인':'실적 기준 충족　/　상대강도 미달'}</aside>
-  </div><div class="instrument"><div class="tools" role="group" aria-label="분석 기법">${buttons([['L2 KDJ'],['ICT 트레이딩']],'data-tool')}</div>
-   <div class="analysis" aria-live="polite"></div></div></div></div>`;
- const currency=n=>i?'$'+dec(n,2):dec(n,0)+'원';
- function technical(k){
-  const [lo,hi,eq]=te.ote;
-  press('[data-tool]',k);
-  $('.analysis').innerHTML=`<div class="quotes">${k?`<span>되돌림 구간 <b>${currency(lo)} ~ ${currency(hi)}</b></span><span>종가 <b>${currency(te.bars.at(-1)[4])}</b></span>`:`<span>J <b>${dec(te.j.at(-1))}</b></span><span>K <b>${i?'22.7':'28.8'}</b></span><span>D <b>${i?'35.1':'29.7'}</b></span>`}</div>
-  ${drawMarket(te,k)}
-  <div class="counts">${(k?te.bars.map(b=>b[0].replaceAll('-','')):te.dates).filter((a,j,list)=>j===0||j===list.length-1||j===Math.floor(list.length/2)).map(d=>`<span>${dshort(d)}</span>`).join('')}</div>
-  <p>${k?`금색 띠는 ICT 되돌림 구간(OTE), 점선은 가격 범위의 중간값(${currency(eq)})입니다.`:`J선이 0을 상향 돌파하면 B, 100을 하향 돌파하면 S가 표시됩니다. 노란 막대는 38일 저점에 닿은 강도입니다.`}</p>`;
- }
- all('[data-tool]').forEach((el,k)=>el.onclick=()=>technical(k));technical(i);
+ marketDesk(i,m);
+ instrumentDesk(i,m);
  const {dates,rows}=samples.lab[i];
  const order=i?[2,0,3,9,1]:[0,1,2,4,5];
  const sorted=[...order.map(k=>rows[k]),...rows.filter((_,k)=>!order.includes(k))];
@@ -238,25 +612,4 @@ function assembleResearch(i,m){
  return `<details name="strategy" ${j===1?'open':''}><summary>${name}<i></i></summary><p>${m.notes[j]}</p>
  ${a?`<small>기본 규칙 모의 추종　${stamp(a.start)} — ${stamp(a.end)}</small>
  <div class="result">${[['누적 수익률',a.ret],['시장 대비',a.ex_ret],['최대 낙폭',a.mdd]].map(([title,v],z)=>`<span>${title}<b class="${tone(v)}">${pct(v,z===1?'%p':'%')}</b></span>`).join('')}</div>`:''}</details>`}).join('')}</div></div></div>`;
-}
-
-function drawMarket(t,ict){
- const items=ict?t.bars:t.j;
- const x=k=>15+570*k/(items.length-1);
- const ticks=ict?[...t.ote,...items.flatMap(b=>[b[2],b[3]])]:[0,100,...items];
- const min=Math.min(...ticks),max=Math.max(...ticks);
- const y=v=>198-156*(v-min)/(max-min);
- const rule=v=>`<path d="M0 ${y(v)}H600" stroke="#95accb" opacity=".45" stroke-dasharray="4 7"/>`;
- let marks='';
- if(ict){
-  const [lo,hi,eq]=t.ote;
-  marks=rule(eq)+`<rect x="0" y="${y(hi)}" width="600" height="${y(lo)-y(hi)}" fill="#fac155" fill-opacity=".22" stroke="#ffcc5c" stroke-opacity=".55"/>`;
-  marks+=items.map(([,o,h,l,c],k)=>`<g style="color:${o<c?'#ff8076':'#71b2ff'}"><path d="M${x(k)} ${y(h)}V${y(l)}" /><rect x="${x(k)-8}" y="${Math.min(y(o),y(c))}" width="16" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="currentColor" stroke="none"/></g>`).join('');
- }else{
-  marks=t.w.map((v,k)=>v?`<path stroke="#f5b737" stroke-width="4" d="M${x(k)} 206v-${v*142/Math.max(...t.w)}"/>`:'').join('');
-  marks+=[0,100].map(v=>rule(v)+`<text x="0" y="${y(v)-7}" stroke="none" fill="#b8cee6">${v}</text>`).join('');
-  marks+=`<polyline stroke="#78bdff" stroke-width="3" points="${items.map((v,k)=>x(k)+','+y(v)).join(' ')}"/>`;
-  marks+=[...t.b,...t.s].map(k=>`<g transform="translate(${x(k)} ${y(items[k])})"><circle r="6" fill="#55e6b3" stroke="#0e2033"/><text y="-14" fill="#68f4c2" style="paint-order:stroke;stroke:#0c1b2d;stroke-width:5" text-anchor="middle" font-weight="800" stroke="none">${t.b.includes(k)?'B':'S'}</text></g>`).join('');
- }
- return `<svg class="price" viewBox="-3 0 606 221" role="img" aria-label="${ict?'15거래일 일봉과 되돌림 구간':'60거래일 J선과 38일 최저가 접촉 강도'}">${marks}</svg>`;
 }
