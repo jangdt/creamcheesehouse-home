@@ -4,20 +4,32 @@ Only values used by the site are extracted. The two published editions and
 their slower reports can advance separately. Run from the repository root.
 """
 
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
-from pathlib import Path
-from urllib.request import Request, urlopen
 import hashlib
 import json
 import math
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from http.client import HTTPException
+from pathlib import Path
+from urllib.request import Request, urlopen
 
 DATA = Path("house/research-data.js")
 CHARTS = Path("house/market-data.js")
 PAGES = [Path(p) / "index.html" for p in (".", "products", "games", "odyssey", "legion", "today")]
 warnings = []
+# HTTP, parsing and validation failures are isolated to the affected market or report.
+FEED_ERRORS = (
+    OSError,
+    HTTPException,
+    ValueError,
+    LookupError,
+    ArithmeticError,
+    TypeError,
+    AttributeError,
+    StopIteration,
+)
 
 
 def require(ok):
@@ -44,9 +56,11 @@ def get(market, path=""):
                 raw = r.read(25_000_001)
             require(len(raw) <= 25_000_000)
             if not path:
-                raw = re.search(rb'<script id="dtdata" type="application/json">(.*?)</script>', raw, re.S)[1]
+                raw = re.search(
+                    rb'<script id="dtdata" type="application/json">(.*?)</script>', raw, re.DOTALL
+                )[1]
             return json.loads(raw)
-        except Exception:
+        except FEED_ERRORS:
             if retry == 2:
                 raise
             time.sleep(2**retry)
@@ -136,10 +150,10 @@ def stock(t, name, src, doc, prev):
             plan = keep(pos, "target", "stop")
         elif info.get("stop"):
             stop, ref = info["stop"], info["reference_close"]
-            plan = dict(target=ref + strategy["rule"]["target_r"] * (ref - stop), stop=stop)
+            plan = {"target": ref + strategy["rule"]["target_r"] * (ref - stop), "stop": stop}
         else:
             ref = history[-1][1]
-            plan = dict(target=min(z[1], ref + 2 * (ref - z[0])), stop=z[0], derived=True)
+            plan = {"target": min(z[1], ref + 2 * (ref - z[0])), "stop": z[0], "derived": True}
     plan["ma"] = ma
     plan["zones"] = [[r.get("type", r.get("t")), r["lo"], r["hi"]] for r in td["valid"][:3]]
     n = len(kdj["j"]) - 60
@@ -160,26 +174,26 @@ def stock(t, name, src, doc, prev):
     for row in bars[-15:]:
         nums(*row[1:5])
     require(re.fullmatch(r"[가-힣A-Za-z0-9 .&()·-]{1,40}", name))
-    return dict(
-        name=name,
-        code=t,
-        plan=plan,
-        grade=td["grade"],
-        days=[d for d, p in history],
-        price=[p for d, p in history],
-        vol=vol,
-        low38=b["low38"],
-        k=b["k"],
-        d=b["d"],
-        j=kdj["j"][-60:],
-        w=kdj["w"][-60:],
-        b=[x - n for x in kdj["b"] if x >= n],
-        s=[x - n for x in kdj["s"] if x >= n],
-        zone=z,
-        candles=[row[1:5] for row in bars[-15:]],
-        daily=td["struct"]["trend"],
-        h4=(td["struct_h4"] or {}).get("trend"),
-    )
+    return {
+        "name": name,
+        "code": t,
+        "plan": plan,
+        "grade": td["grade"],
+        "days": [d for d, p in history],
+        "price": [p for d, p in history],
+        "vol": vol,
+        "low38": b["low38"],
+        "k": b["k"],
+        "d": b["d"],
+        "j": kdj["j"][-60:],
+        "w": kdj["w"][-60:],
+        "b": [x - n for x in kdj["b"] if x >= n],
+        "s": [x - n for x in kdj["s"] if x >= n],
+        "zone": z,
+        "candles": [row[1:5] for row in bars[-15:]],
+        "daily": td["struct"]["trend"],
+        "h4": (td["struct_h4"] or {}).get("trend"),
+    }
 
 
 def fresh(day, old):
@@ -192,7 +206,7 @@ def update(scope, fn):
         data = fn()
         clean(data)
         return data
-    except Exception as exc:
+    except FEED_ERRORS as exc:
         warn(scope, exc)
         return None
 
@@ -257,7 +271,7 @@ def credit(src, old):
         row["drop"] = [{"i": r["i"]} for r in c[key]["drop"]]
         require(all(type(r["i"]) is int and 0 <= r["i"] < len(days) for r in row["drop"]))
         markets.append(row)
-    return dict(days=days, markets=markets)
+    return {"days": days, "markets": markets}
 
 
 def flows(src, old):
@@ -338,7 +352,7 @@ def etfs(src, old):
         values = [[r["t"], r["a"]] for j in ("buy", "sell") for r in x[j][:4]]
         require(len(values) == 8 and x["n_etf"] > 0 and fmt(day) > fmt(x["base"]))
         nums(*[r[1] for r in values])
-        funds.append(dict(base=x["base"], n=x["n_etf"], values=values))
+        funds.append({"base": x["base"], "n": x["n_etf"], "values": values})
     return [day, funds]
 
 
@@ -413,7 +427,7 @@ def lab(board, old):
         )
     dates = board["y3"]["span"]
     ordered(dates)
-    return dict(days=board["days"], dates=dates, rows=rows)
+    return {"days": board["days"], "dates": dates, "rows": rows}
 
 
 def paper(src, i, old):
@@ -460,7 +474,7 @@ def refresh(data, history, i, src):
     if f:
         data["fed"], data["rates"] = f
     for k, v in data["chips"][i].items():
-        new = update(tag + " " + k, lambda: chip(src, k, v))
+        new = update(tag + " " + k, lambda k=k, v=v: chip(src, k, v))
         if new:
             data["chips"][i][k] = new
     details = {}
@@ -474,7 +488,7 @@ def refresh(data, history, i, src):
             for k, job in jobs.items():
                 try:
                     details[k] = job.result()
-                except Exception as exc:
+                except FEED_ERRORS as exc:
                     warn(tag + " " + k, exc)
         section("credit", lambda: credit(src, data["credit"]))
         section("flow", lambda: flows(src, data["flow"]))
@@ -492,7 +506,7 @@ def refresh(data, history, i, src):
             data["etfDate"], data["funds"] = funds
     for j, prev in enumerate(data["stocks"][i]):
         t = prev["code"]
-        item = update(tag + " " + t, lambda: stock(t, prev["name"], src, details.get(t), prev))
+        item = update(tag + " " + t, lambda t=t, prev=prev: stock(t, prev["name"], src, details.get(t), prev))
         if item:
             data["stocks"][i][j] = item
     report = update(tag + " earnings", lambda: earnings(src, i, details, data))
@@ -543,7 +557,7 @@ def main():
                     clean(charts)
                     data, history = new, charts
                     refreshed += 1
-            except Exception as exc:
+            except FEED_ERRORS as exc:
                 warn(["kr", "us"][i], exc)
     require(refreshed > 0)
     save(data, history)
