@@ -399,11 +399,18 @@ def lab(board, old):
         require(2 <= len(line) <= len(board["days"]) and line[-1] == r["ret_now"])
         nums(*line, r["ret_now"], r["ex_now"], r["day"])
         fmt(r["since"])
-        y3 = keep(r["y3"], *[k for k in ("ex_ann", "z", "ex_wr", "mdd", "trades") if k in r["y3"]])
+        y3 = keep(r["y3"], *[k for k in ("ex_ann", "mdd") if k in r["y3"]])
         for v in y3.values():
             if v is not None:
                 nums(v)
-        rows.append({**prior, **keep(r, "since", "day", "ret_now", "ex_now"), "line": line, "y3": y3})
+        rows.append(
+            {
+                **keep(prior, "id", "name"),
+                **keep(r, "since", "day", "ret_now", "ex_now"),
+                "line": line,
+                "y3": y3,
+            }
+        )
     dates = board["y3"]["span"]
     ordered(dates)
     return dict(days=board["days"], dates=dates, rows=rows)
