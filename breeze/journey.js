@@ -832,12 +832,7 @@
     frame.style.setProperty("--intro", 1 - sm(3.15, 4.14, at));
     frame.style.setProperty("--arrived", arrived);
     const inside = at >= 14.45;
-    if (advance.classList.contains("down") !== inside) {
-      advance.classList.toggle("down", inside);
-      advance.querySelector("span").textContent = inside
-        ? "연혁과 연락처"
-        : "집으로 바로 가기";
-    }
+    advance.hidden = inside;
     choices.hidden = arrived === 0 || !!room;
     choices.inert = !inside;
     story.hidden = !room;
@@ -994,7 +989,11 @@
       (b.onclick = () =>
         seek(+b.dataset.time, !sparse.matches && +b.dataset.time < finalShot)),
   );
-  advance.onclick = () => (at >= 14.45 ? showInfo() : seek(finalShot));
+  advance.onclick = (event) => {
+    seek(finalShot);
+    if (event.detail === 0)
+      choices.querySelector("button").focus({ preventScroll: true });
+  };
   back.onclick = both;
   document.querySelectorAll('a[href="#about"]').forEach(
     (a) =>
