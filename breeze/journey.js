@@ -19,7 +19,7 @@
     H = 941,
     DUR = 18,
     C = document.querySelector("#film"),
-    ctx = C.getContext("2d", { alpha: false });
+    ctx = C.getContext("2d");
   const layer = document.createElement("canvas"),
     pics = {},
     sprites = {};
@@ -404,26 +404,152 @@
     let u = progress(a, b, t);
     return u * (1 - u) * 4;
   }
+  // The butterfly, the lettering and the cats use the same camera and clock.
+  // Keeping the source in the heading also gives stills and screen readers the same copy.
+  const phrase = document.querySelector("#motto").textContent.trim();
+  const titleFont = "810 100px House, sans-serif";
+  const titleAspect = 0.86;
+  let lettering;
+  function typeset() {
+    ctx.save();
+    ctx.font = titleFont;
+    const glyphs = [];
+    let x = 0;
+    for (const ch of phrase) {
+      if (ch === " ") {
+        x += 26;
+        continue;
+      }
+      const width = ctx.measureText(ch).width;
+      glyphs.push({ ch, x: x + width / 2 });
+      x += width + 1.2;
+    }
+    ctx.restore();
+    return { glyphs, width: x - 1.2 };
+  }
+
+  function glint(x, y, r, opacity) {
+    if (opacity <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalAlpha *= opacity;
+    ctx.fillStyle = "#fffbe3";
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    for (let n = 0; n < 4; n++) {
+      ctx.quadraticCurveTo(r * 0.12, -r * 0.12, r, 0);
+      ctx.rotate(PI / 2);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function meadowWords(t, width, lead) {
+    if (!lettering) lettering = typeset();
+    const k = width / lettering.width;
+    ctx.save();
+    ctx.translate(818 + 10 * t, 181 + max(0, width - 900) * 0.04);
+    ctx.scale(k, k / titleAspect);
+    ctx.font = titleFont;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const unit = ctx.getTransform().d;
+    for (const g of lettering.glyphs) {
+      const u = g.x / lettering.width;
+      const enter = sparse.matches ? 1 : sm(u - 0.014, u + 0.11, lead);
+      const leave = sparse.matches ? 0 : sm(3.49 + u * 0.32, 3.98 + u * 0.3, t);
+      if (enter === 0 || leave === 1) continue;
+      const x = g.x - lettering.width / 2;
+      const y = 36 + 18 * (1 - enter) - 15 * leave;
+      ctx.globalAlpha = enter * (1 - leave);
+      // Recessed edge: shade the upper cut, catch daylight along the lower lip.
+      ctx.shadowBlur = unit * 3;
+      ctx.shadowColor = "rgba(12,25,32,.36)";
+      ctx.fillStyle = "rgba(11,23,28,.64)";
+      ctx.fillText(g.ch, x, y - 1.6);
+      ctx.shadowBlur = unit * 12;
+      ctx.shadowColor = "rgba(255,253,240,.82)";
+      ctx.fillStyle = "rgba(255,255,248,.93)";
+      ctx.fillText(g.ch, x, y + 2.7);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#000";
+      ctx.fillText(g.ch, x, y);
+    }
+    ctx.restore();
+  }
+
+  function flutter(t, width) {
+    const flight = clamp(width, 775, 1040);
+    const start = 816 - flight / 2;
+    const lead = curve(
+      t,
+      [
+        0, -0.045, 0.23, 0.196, 0.54, 0.56, 0.82, 0.868, 1.09, 1.085, 1.42,
+        1.035,
+      ],
+    );
+    const b =
+      t < 1.09
+        ? start + flight * lead
+        : curve(t, [
+            1.09,
+            816 + flight * 0.585,
+            1.25,
+            1210,
+            1.6,
+            737,
+            1.94,
+            682,
+            2.43,
+            800,
+            2.93,
+            881,
+            3.4,
+            921,
+            3.82,
+            833,
+            4.44,
+            1130,
+          ]);
+    const h =
+      curve(
+        t,
+        [
+          0, 270, 0.28, 251, 0.57, 260, 0.92, 244, 1.09, 249, 1.24, 288, 1.6,
+          345, 1.94, 312, 2.43, 269, 2.93, 320, 3.4, 368, 3.82, 252, 4.44, 128,
+        ],
+      ) +
+      sin(t * 15) * 7;
+    meadowWords(t, width, t < 1.09 ? lead : 1.2);
+    // A brief trail of pollen picks up the sunlight between the wings.
+    if (t < 1.65 && !sparse.matches) {
+      for (let j = 0; j < 32; j++) {
+        const u = (j + 0.5) / 32,
+          age = t - (0.04 + u * 0.93);
+        if (age < 0 || age > 0.54) continue;
+        const d = age / 0.54;
+        const x = start + flight * u + d * 41;
+        const y = 237 + sin(u * 12) * 12 + rand(j + 1) * 26 + 18 * d;
+        glint(x, y, 3 + rand(j) * 6, sin(d * PI) * 0.94);
+      }
+    }
+    return [b, h];
+  }
+
   function play(t, tm) {
     let z = 1.044 + 0.075 * sm(0, 3.95, t),
       x = 823 + 18 * sm(0.63, 2.83, t) + 34 * sm(3.48, 4.38, t);
     shot(0, t, tm, z, x, 484 + 8 * sin(t * 1.2));
-    let b = curve(
-      t,
-      [
-        0, 927, 0.5, 1024, 1.11, 911, 1.6, 737, 1.94, 682, 2.43, 800, 2.93, 881,
-        3.4, 921, 3.82, 833, 4.44, 1130,
-      ],
-    );
-    let h =
-      curve(
-        t,
-        [
-          0, 286, 0.5, 352, 1.11, 276, 1.6, 345, 1.94, 312, 2.43, 228, 2.93,
-          320, 3.4, 368, 3.82, 252, 4.44, 128,
-        ],
-      ) +
-      sin(t * 15) * 7;
+    // Extend the sky on portrait screens, then paint the lettering over it.
+    if (skyFade) {
+      ctx.save();
+      ctx.setTransform(C.width / W, 0, 0, C.height / H, 0, 0);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = skyFade;
+      ctx.fillRect(0, 0, W, 370);
+      ctx.restore();
+    }
+    const [b, h] = flutter(t, inkWidth);
     const g1 = jump(t, 0.84, 1.55),
       c1 = jump(t, 2.025, 2.816),
       g2 = jump(t, 3.18, 3.78);
@@ -797,7 +923,36 @@
         max(800, el(".painting").clientWidth * min(devicePixelRatio, 2)),
       ),
     );
+  let inkWidth = 754,
+    skyFade;
   function measure() {
+    const surface = el(".painting");
+    const w = frame.clientWidth,
+      h = frame.clientHeight;
+    skyFade = null;
+    if (w / h <= 1.5) {
+      skyFade = ctx.createLinearGradient(0, 0, 0, 370);
+      skyFade.addColorStop(0, "#fff");
+      skyFade.addColorStop(0.12, "#fffffff7");
+      skyFade.addColorStop(0.46, "#ffffff96");
+      skyFade.addColorStop(1, "#ffffff00");
+    }
+    const px = max(surface.clientWidth / W, surface.clientHeight / H);
+    const head = el("header");
+    const ceiling = head.offsetTop + head.offsetHeight;
+    const left = head.offsetLeft + el(".wordmark").offsetWidth;
+    const right = head.offsetLeft + el(".tools").offsetLeft;
+    const clear = min(w / 2 - left, right - w / 2);
+    const ideal = 754 + 358 * (1 - sm(470, 1100, w));
+    // Tall viewports have free sky below the controls. Wide ones share a row.
+    inkWidth =
+      ceiling + 8 < h / 2 - 385 * px
+        ? ideal
+        : clamp(((clear - 13) * 2) / (1.14 * px), 490, ideal);
+    frame.style.setProperty(
+      "--ink-size",
+      Math.max(14, (inkWidth * px) / 10.6) + "px",
+    );
     track = max(1, journey.offsetHeight - frame.offsetHeight);
     if (animated) resize(dims());
   }
@@ -1064,17 +1219,24 @@
     animated = false;
     present();
   });
+  frame.classList.toggle("loading-title", auto);
   nav();
   if (new URLSearchParams(location.search).get("menu") === "1") showMenu();
   async function start() {
     try {
-      await loadFilm();
+      await Promise.all([
+        loadFilm(),
+        document.fonts.load(titleFont, phrase).catch(() => {}),
+        document.fonts.load('700 25px "Barlow Condensed"').catch(() => {}),
+      ]);
+      measure();
       resize(dims());
       animated = true;
     } catch {
       // Low-power browsers can still follow the story via four painted scenes.
       animated = false;
     }
+    frame.classList.remove("loading-title");
     ready = true;
     present();
     queue();

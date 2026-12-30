@@ -89,7 +89,7 @@ a {
   --arrived: 0;
 }
 .painting,
-.painting > * {
+.painting > :is(img, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -118,7 +118,6 @@ a {
 }
 .frame:before,
 .frame:after,
-.intro:before,
 .choices:before,
 .story:before {
   content: "";
@@ -177,12 +176,18 @@ dialog button {
   letter-spacing: 0.02em;
   min-height: var(--tool-size);
   position: relative;
-  text-shadow:
-    0 0 3px #fffdec,
-    0 0 11px #fffdec;
+
   transition:
     color 0.22s,
     translate 0.22s;
+}
+.wordmark,
+#motto {
+  color: #000;
+  text-shadow:
+    0 -0.028em 0.035em #10252b66,
+    0 0.042em 0.02em #fffef4eb,
+    0 0 0.32em #fffcf291;
 }
 .wordmark::before {
   content: "";
@@ -289,44 +294,28 @@ dialog button:active {
   background: var(--ink);
   color: var(--paper);
 }
-.intro {
-  position: absolute;
-  inset: 0;
-  text-align: center;
-  opacity: var(--intro);
-  pointer-events: none;
-}
-.intro:before {
-  background: radial-gradient(
-    ellipse 43% 24% at 50% 13%,
-    #effbffcc,
-    #f5faff69 59%,
-    transparent
-  );
-}
-h1,
+
 .choices button span:first-child {
   font-family: var(--book);
   font-weight: 500;
 }
-h1 {
+/* Fallback in the painting plane for stills and devices without WebGL. */
+#motto {
   position: absolute;
-  top: 8.7%;
-  width: 100%;
-  font-size: clamp(26px, min(3.15vw, 5.35vh), 75px);
-  line-height: 1.45;
-  letter-spacing: -0.04em;
-  text-shadow:
-    0 0 15px #fff,
-    0 0 4px #fff9;
+  inset: 16% 0 auto;
+  text-align: center;
+  transform: translateY(-50%) scaleX(0.88);
+  font:
+    810 var(--ink-size, min(4vw, 8vh))/1 House,
+    sans-serif;
+  letter-spacing: 0.012em;
+  white-space: nowrap;
+  opacity: var(--intro);
+  pointer-events: none;
 }
-h1 span {
-  display: block;
-}
-h1 span:first-child {
-  font-size: 0.56em;
-  letter-spacing: 0.065em;
-  margin-bottom: 0.25em;
+.drawing #motto,
+.loading-title #motto {
+  opacity: 0;
 }
 .choices {
   position: absolute;
@@ -655,7 +644,6 @@ dialog a i {
 }
 @media (hover: hover) {
   .wordmark:hover {
-    color: #804728;
     translate: 0 -2px;
   }
   #menu:hover,
@@ -706,7 +694,7 @@ dialog a i {
       transparent
     );
   }
-  .painting > * {
+  .painting > :is(img, canvas) {
     object-fit: contain;
     object-position: center;
   }
@@ -730,6 +718,26 @@ dialog a i {
   }
 }
 @media (max-aspect-ratio: 3/2) {
+  .frame[data-scene="0"] .sky {
+    position: absolute;
+    inset: 0;
+    z-index: -4;
+    background:
+      linear-gradient(#e2f8ff69, transparent 48%, #f8f3bd33),
+      url(/breeze/field.webp) 73% top / auto 86% no-repeat;
+    mask-image: linear-gradient(
+      #000 12%,
+      #0009 34%,
+      transparent 49%,
+      transparent 53%,
+      #0009 64%,
+      #0004 75%,
+      transparent 86%
+    );
+  }
+  .frame.drawing[data-scene="0"] .painting {
+    mask-image: linear-gradient(#000 85%, transparent);
+  }
   .painting {
     height: min(100%, 66vw);
     top: 50%;
@@ -771,10 +779,6 @@ dialog a i {
   header {
     top: max(env(safe-area-inset-top), 3.6svh);
   }
-  h1 {
-    top: 11%;
-    font-size: min(4.9vw, 4vh);
-  }
   .choices button {
     top: calc(65% + 14vw);
   }
@@ -812,44 +816,15 @@ dialog a i {
     height: 61vw;
     top: 51%;
   }
-  [data-scene="0"] .painting {
-    mask-image: linear-gradient(transparent, #000 23%, #000 85%, transparent);
-  }
+
   [data-scene="3"] .painting {
     height: 59vw;
     top: 42%;
   }
-  .frame[data-scene="0"] .sky {
-    position: absolute;
-    inset: 0;
-    z-index: -4;
-    background:
-      linear-gradient(#e2f8ff69, transparent 48%, #f8f3bd33),
-      url(/breeze/field.webp) center top / auto 86% no-repeat;
-    mask-image: linear-gradient(
-      #000 12%,
-      #0009 34%,
-      transparent 49%,
-      transparent 53%,
-      #0009 64%,
-      #0004 75%,
-      transparent 86%
-    );
-  }
-  .intro:before {
-    background: radial-gradient(
-      ellipse 75% 26% at 50% 19%,
-      #f3fbffc9,
-      transparent
-    );
-  }
-  h1 {
-    top: calc(30% - 19vw);
-    font-size: 5.9vw;
-  }
-  h1 span:first-child {
-    font-size: 0.69em;
-    margin-bottom: 0.46em;
+
+  #motto {
+    top: 18%;
+    font-size: var(--ink-size, 6.5vw);
   }
   .choices button {
     top: calc(61% + 17vw);
@@ -859,7 +834,8 @@ dialog a i {
     font-size: 5.65vw;
   }
   .choices button span + span {
-    font-size: clamp(13px, 3.85vw, 22px);
+    min-width: 36vw;
+    font-size: clamp(14px, 3.95vw, 22px);
     gap: 0.65em;
     padding-inline: 1.1em;
     min-height: 46px;
@@ -951,10 +927,6 @@ dialog a i {
   header {
     top: 12px;
   }
-  h1 {
-    top: 10%;
-    font-size: 4.9vh;
-  }
   .bar {
     bottom: 0;
   }
@@ -994,6 +966,14 @@ dialog a i {
   dialog a {
     font-size: 20px;
     padding: 0.66em 0.1em;
+  }
+}
+@media (max-width: 1150px) and (min-aspect-ratio: 5/4) {
+  .wordmark {
+    font-size: clamp(17px, 2.17vw, 25px);
+  }
+  header {
+    top: max(env(safe-area-inset-top), clamp(12px, 2.4vh, 22px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

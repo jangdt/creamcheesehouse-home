@@ -9,7 +9,7 @@
     <title>크림치즈하우스 — CREAMCHEESE HOUSE</title>
     <meta
       name="description"
-      content="투자와 게임으로 세상을 더 풍요롭게 더 재미있게. 크림이와 치즈가 사는 집에서 크림치즈하우스의 투자와 게임 개발 이야기를 만나보세요."
+      content="투자와 게임으로 세상을 더 풍요롭고 더 재미 있게. 크림이와 치즈가 사는 집에서 크림치즈하우스의 투자와 게임 개발 이야기를 만나보세요."
     />
     <link rel="canonical" href="https://www.creamcheesehouse.com/" />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
@@ -23,7 +23,7 @@
     <meta property="og:title" content="크림치즈하우스 — CREAMCHEESE HOUSE" />
     <meta
       property="og:description"
-      content="투자와 게임으로 세상을 더 풍요롭게 더 재미있게"
+      content="투자와 게임으로 세상을 더 풍요롭고 더 재미 있게"
     />
     <meta
       property="og:image"
@@ -53,8 +53,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="/breeze/type.css" />
-    <link rel="stylesheet" href="/breeze/house.css?v=2" />
-    <script defer src="/breeze/journey.js?v=2"></script>
+    <link rel="stylesheet" href="/breeze/house.css?v=3" />
+    <script defer src="/breeze/journey.js?v=3"></script>
   </head>
   <body>
     <a class="skip" href="#about">회사 연혁과 연락처로 건너뛰기</a>
@@ -62,7 +62,7 @@
       <section class="journey" aria-labelledby="motto" id="top">
         <div class="frame" id="scene" data-scene="0">
           <div class="sky" aria-hidden="true"></div>
-          <div class="painting" aria-hidden="true">
+          <div class="painting">
             <img
               id="still"
               src="/breeze/hello.webp"
@@ -71,7 +71,13 @@
               fetchpriority="high"
               alt=""
             />
-            <canvas id="film" width="1280" height="720"></canvas>
+            <canvas
+              id="film"
+              aria-hidden="true"
+              width="1280"
+              height="720"
+            ></canvas>
+            <h1 id="motto">세상을 더 풍요롭고 더 재미 있게</h1>
           </div>
           <header>
             <a class="wordmark" href="/" aria-label="크림치즈하우스 처음으로"
@@ -100,23 +106,17 @@
               </button>
             </div>
           </header>
-          <div class="intro">
-            <h1 id="motto">
-              <span>투자와 게임으로</span>
-              <span>세상을 더 풍요롭게 더 재미있게</span>
-            </h1>
-            <p class="sr-only">
-              크림이와 치즈가 초원에서 나비를 쫓다 집으로 달려갑니다. 문을 열면
-              주식 차트가 있는 책상과 게임 속 세계가 펼쳐진 책상이 나란히
-              보입니다.
-            </p>
-          </div>
+          <p class="sr-only">
+            크림이와 치즈가 초원에서 나비를 쫓다 집으로 달려갑니다. 문을 열면
+            주식 차트가 있는 책상과 게임 속 세계가 펼쳐진 책상이 나란히
+            보입니다.
+          </p>
           <div id="choices" class="choices" hidden>
             <button data-room="-1">
-              <span>더 풍요롭게</span><span>투자 이야기 보기 <i></i></span>
+              <span>더 풍요롭게</span><span>투자 이야기 <i></i></span>
             </button>
             <button data-room="1">
-              <span>더 재미있게</span><span>게임 이야기 보기 <i></i></span>
+              <span>더 재미있게</span><span>게임 이야기 <i></i></span>
             </button>
           </div>
           <div class="story" hidden>
@@ -166,7 +166,7 @@
         <div class="record">
           <div class="contact">
             <h2 id="company">크림치즈하우스</h2>
-            <p>투자와 게임으로 세상을 더 풍요롭게 더 재미있게</p>
+            <p>투자와 게임으로 세상을 더 풍요롭고 더 재미 있게</p>
             <a href="mailto:contact@creamcheesehouse.com" id="email"
               >contact@creamcheesehouse.com <i></i
             ></a>
