@@ -1,78 +1,110 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>공주를 구하려다 오딧세이한 이야기 — 크림치즈하우스</title>
-<meta name="description" content="공주를 구하려다 오딧세이한 이야기 · 익스트랙션 액션 RPG · 개발 중">
-<link rel="stylesheet" href="../base.css">
-<link rel="stylesheet" href="odyssey.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>공주를 구하려다 오딧세이한 이야기 | 크림치즈하우스</title>
+<meta name="description" content="공주를 구하러 나선 첫날, 네비가 지도를 거꾸로 들었다. 세 친구의 무한 미궁 모험을 웹툰과 전투 영상으로 만나보세요.">
 <link rel="canonical" href="https://www.creamcheesehouse.com/odyssey/">
-<link rel="icon" type="image/svg+xml" href="../mark.svg"><link rel="icon" type="image/png" sizes="64x64" href="../favicon.png?v=1230h">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1230h">
-<meta name="theme-color" content="#fa9d88">
-<meta property="og:type" content="website"><meta property="og:site_name" content="크림치즈하우스"><meta property="og:locale" content="ko_KR">
-<meta property="og:url" content="https://www.creamcheesehouse.com/odyssey/"><meta property="og:title" content="공주를 구하려다 오딧세이한 이야기 — 크림치즈하우스"><meta property="og:description" content="공주를 구하려다 오딧세이한 이야기 · 익스트랙션 액션 RPG · 개발 중">
-<meta property="og:image" content="https://www.creamcheesehouse.com/og-odyssey.jpg?v=1230h"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#070f24">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="크림치즈하우스">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="공주를 구하려다 오딧세이한 이야기 | 크림치즈하우스">
+<meta property="og:description" content="공주를 구하러 나선 첫날, 네비가 지도를 거꾸로 들었다. 세 친구의 무한 미궁 모험을 웹툰과 전투 영상으로 만나보세요.">
+<meta property="og:url" content="https://www.creamcheesehouse.com/odyssey/">
+<meta property="og:image" content="https://www.creamcheesehouse.com/og-odyssey.jpg">
 <meta name="twitter:card" content="summary_large_image">
+
+<link rel="preload" href="/media/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/breeze/barlowc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/house/house.css?v=42">
+<link rel="stylesheet" href="/house/products.css?v=42">
+<link rel="stylesheet" href="/house/research.css?v=42">
+<link rel="stylesheet" href="/house/showcase.css?v=42">
+<link rel="stylesheet" href="/house/brand.css?v=42">
 </head>
-<body class="odyssey">
-<header></header>
-<button class="round motion" aria-label="움직임 멈추기"></button>
-<main>
-  <section class="opening">
-    <picture>
-      <source media="(min-aspect-ratio: 1/1)" srcset="../media/od-wide.webp">
-      <img class="fallback" src="../media/od-tall.webp" alt="불타는 성을 바라보는 초록 망토의 뒷모습" fetchpriority="high">
-    </picture>
-    <canvas class="vista" aria-hidden="true"></canvas>
-    <div class="title">
-      <h1>공주를 구하려다<br>오딧세이한 이야기</h1>
-      <p>익스트랙션 액션 RPG</p>
-    </div>
-    <a class="round down" href="#scenes" aria-label="게임 장면 보기"><i></i></a>
-  </section>
-  <div id="scenes">
-    <section class="shot charge">
-      <img class="armor" src="../media/od-armor.webp" width="360" height="368" loading="lazy" alt="">
-      <button class="frame" aria-haspopup="dialog" aria-label="검은 갑옷과 불꽃이 보이는 장면 크게 보기">
-        <video muted playsinline loop preload="none" data-src="../media/od-1.mp4" aria-hidden="true"></video>
-        <img src="../media/od-1.webp" loading="lazy" alt="검은 갑옷과 타오르는 불꽃">
-      </button>
-    </section>
-    <section class="shot blaze">
-      <button class="frame" aria-haspopup="dialog" aria-label="붉은 바닥에 불기둥이 솟는 장면 크게 보기">
-        <video muted playsinline loop preload="none" data-src="../media/od-2.mp4" aria-hidden="true"></video>
-        <img src="../media/od-blaze.webp" loading="lazy" alt="붉은 바닥 위의 불기둥">
-      </button>
-    </section>
-    <section class="shot woods">
-      <div class="detail" aria-hidden="true"></div>
-      <button class="frame" aria-haspopup="dialog" aria-label="숲에서 검은 날개가 펼쳐지는 장면 크게 보기">
-        <video muted playsinline loop preload="none" data-src="../media/od-3.mp4" aria-hidden="true"></video>
-        <img src="../media/od-3.webp" loading="lazy" alt="안개 낀 숲에서 펼쳐진 검은 날개">
-      </button>
-    </section>
-    <section class="shot moon">
-      <button class="frame" aria-haspopup="dialog" aria-label="보랏빛 궤적이 그려지는 장면 크게 보기">
-        <video muted playsinline loop preload="none" data-src="../media/od-4.mp4" aria-hidden="true"></video>
-        <img src="../media/od-4.webp" loading="lazy" alt="숲속을 가로지르는 보랏빛 궤적">
-      </button>
-    </section>
+<body>
+<a href="/#about" data-page="about" class="skipInfo">회사 연혁과 연락처로 건너뛰기</a>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+ <symbol id="paw" viewBox="0 0 32 32">
+  <ellipse cx="6" cy="13" rx="2.65" ry="3.82" transform="rotate(-28 6 13)"/>
+  <ellipse cx="12.25" cy="7.5" rx="2.7" ry="4.05" transform="rotate(-9 12.25 7.5)"/>
+  <ellipse cx="19.75" cy="7.5" rx="2.7" ry="4.05" transform="rotate(9 19.75 7.5)"/>
+  <ellipse cx="26" cy="13" rx="2.65" ry="3.82" transform="rotate(28 26 13)"/>
+  <path d="M16 13.8C12 13.8 10.5 17.4 8.3 19.7C4 24.1 6.1 29.8 11.7 28C14.6 27 17.4 27 20.3 28C25.9 29.8 28 24.1 23.7 19.7C21.5 17.4 20 13.8 16 13.8Z"/>
+ </symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.4" d="M7 4.5v15L19 12z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8.5 5v14M15.5 5v14"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
+</defs>
+</svg>
+<header id="bar">
+ <a href="/" data-page="home" aria-label="크림치즈하우스 첫 화면" class="word">CREAMCHEESE HOUSE</a>
+ <nav aria-label="주요 메뉴">
+   <a href="/today/" data-page="invest" aria-label="투자 이야기">투자<span> 이야기</span></a>
+   <a href="/games/" data-page="games" aria-label="게임 이야기">게임<span> 이야기</span></a>
+   <a href="/#about" data-page="about" aria-label="회사 소개">회사<span> 소개</span></a>
+ </nav>
+</header>
+<main id="app" tabindex="-1"></main>
+<noscript>
+ <section class="fallback">
+  <h1>공주를 구하려다 오딧세이한 이야기</h1><p>공주를 구하러 나선 첫날, 네비가 지도를 거꾸로 들었다. 세 친구의 무한 미궁 모험을 웹툰과 전투 영상으로 만나보세요.</p>
+  <p><a href="https://kr.creamcheesehouse.com/?src=home">오늘 최고의 국장</a> · <a href="https://us.creamcheesehouse.com/?src=home">오늘 최고의 미장</a></p>
+  <p><a href="/legion/">나는 군단이다!</a> · <a href="/odyssey/">공주를 구하려다 오딧세이한 이야기</a></p>
+  <p id="about">크림치즈하우스 · <a href="mailto:contact@creamcheesehouse.com">contact@creamcheesehouse.com</a></p>
+ </section>
+</noscript>
+<dialog id="media" aria-label="게임 영상"><button class="shut" aria-label="영상 닫기"><svg><use href="#x"/></svg></button><video controls playsinline preload="none"></video></dialog>
+<template id="house">
+<section class="path" aria-label="크림이와 치즈가 집으로 가는 길">
+ <div class="stage">
+  <picture class="studio landscape"><source media="(max-aspect-ratio: 1/1)" srcset="/media/loft.webp"><img src="/media/room.webp" alt="치즈가 있는 왼쪽 투자 책상과 크림이가 앉은 오른쪽 게임 작업대"></picture>
+  <div class="entrance" aria-hidden="true">
+   <div class="outside"></div><div class="through"><div class="ajar"></div></div><div class="wait"></div>
   </div>
-  <section class="ending">
-    <div class="home-window">
-      <img class="fallback" src="../media/od-tall.webp" alt="노을 아래 언덕에 선 주인공">
-      <canvas class="vista" aria-hidden="true"></canvas>
-    </div>
-    <div class="farewell"><h2>개발 중</h2><a href="../#odyssey"><i></i>집으로</a></div>
-  </section>
-</main>
-<dialog aria-label="게임 장면 크게 보기">
-  <video muted playsinline loop controls aria-label="게임 장면"></video>
-  <button class="round close" aria-label="닫기"></button>
-</dialog>
-<script src="../base.js"></script>
-<script src="odyssey.js"></script>
-</body>
-</html>
+  <picture class="field landscape"><source media="(max-aspect-ratio: 1/1)" srcset="/media/vertical.webp"><img src="/media/meadow.webp" fetchpriority="high" alt="바람이 부는 바닷가 언덕을 달려 집으로 향하는 치즈와 크림이"></picture>
+  <canvas id="air" aria-hidden="true"></canvas>
+  <div class="legend">
+    <h1>세상을 더 풍요롭게 <br>더 재미 있게</h1>
+    <p>투자와 게임으로 만들어갑니다.</p>
+  </div>
+  <div class="fieldBar">
+   <button class="motion" aria-label="바람 애니메이션 멈추기"><svg><use href="#pause"/></svg></button>
+
+   <a class="enter" href="/#studio" data-page="studio"><span>집으로 들어가기</span></a>
+  </div>
+  <div class="choices"><a href="/today/" data-page="invest" class="action">투자 이야기</a><a href="/games/" data-page="games" class="action">게임 이야기</a></div>
+  <nav class="steps" aria-label="장면 이동"><a href="/" data-page="home" aria-label="초원"><svg aria-hidden="true"><use href="#paw"/></svg></a><a href="/#porch" data-page="porch" aria-label="현관"><svg aria-hidden="true"><use href="#paw"/></svg></a><a href="/#studio" data-page="studio" aria-label="두 작업실"><svg aria-hidden="true"><use href="#paw"/></svg></a></nav>
+ </div>
+</section>
+<section id="company">
+ <div class="bio">
+  <h2>크림이와 치즈가 사는 집</h2>
+  <p>두 고양이의 이름을 딴 크림치즈하우스에서<br>주식 트레이딩 시스템과 게임을 만듭니다.</p>
+  <img src="/media/sleep.webp" loading="lazy" alt="나란히 잠든 치즈와 크림이">
+ </div>
+ <div class="records">
+ <h3>걸어온 길</h3>
+ <ol>
+  <li><time datetime="2026-10-08">2026. 10. 08</time>주식 투자 유튜브 채널 개설</li>
+  <li><time datetime="2026-10-09">2026. 10. 09</time>회사 도메인과 슬로건 공개</li>
+  <li><time datetime="2026-10-14">2026. 10. 14</time>미국 주식시장 콘텐츠 공개</li>
+  <li><time datetime="2026-10-15">2026. 10. 15</time>게임 개발 프로젝트 시작</li>
+  <li><time datetime="2026-12">2026. 12</time>두 번째 게임 개발 착수</li>
+ </ol>
+ <!--email_off--><a class="email" href="mailto:contact@creamcheesehouse.com">contact@creamcheesehouse.com</a><!--/email_off-->
+ </div>
+</section>
+</template>
+<script src="/house/market-data.js?v=42"></script>
+<script src="/house/products.js?v=42"></script>
+<script src="/house/research-data.js?v=42"></script>
+<script src="/house/research.js?v=42"></script>
+<script src="/house/house.js?v=42"></script>
+</body></html>

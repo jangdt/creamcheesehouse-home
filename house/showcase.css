@@ -1,0 +1,127 @@
+/* The illustration is the supplied R54 cover. Keep the HUD and in-game
+   controls out of the site. The rock passage comes from the same game's comic. */
+.games[data-game=legion]{--night:#070f24;--gold:#ffce55}
+.library .selector{background:#080f2394;border-radius:0;box-shadow:0 1px #ffffff42;backdrop-filter:blur(18px);width:min(84vw,1260px)}
+.library .selector a{border:0;gap:1.25vw;padding:clamp(10px,.86vw,18px) 1.55vw}
+.library .selector a[aria-current]{background:linear-gradient(0deg,#fffcf51a,transparent)}
+.library .selector a:not([aria-current]){color:#d2d9e9}
+.library .selector a:not([aria-current]) img{opacity:.73}
+.library .selector a:hover{color:white;background:#ffffff14}
+.library .selector a:hover img{opacity:1;transform:scale(1.04)}
+.library .selector img{width:clamp(74px,6.2vw,118px);transition:transform .35s var(--ease),opacity .35s;box-shadow:none}
+.selector small{font-weight:510;color:#d5ddeb}
+.cover.legion .poster{margin:0;background:none;filter:none;overflow:hidden;z-index:-4;container-type:size}
+.cover.legion .poster:before{
+ content:"";position:absolute;inset:-2%;background:url(/media/r54-passage.png) center 33.7%/max(100%,170cqh) auto no-repeat;
+ opacity:.85;filter:blur(5px)
+}
+.cover.legion:before{z-index:-3;background:linear-gradient(0deg,var(--night),#050b2730 26%,#050b2730 55%,#070e21 98%),linear-gradient(90deg,#050d24d6 3%,#080d29c4 42%,#0f123481 69%,#05162da8)}
+.cover.legion:after{display:block;background:linear-gradient(0deg,var(--night),transparent 7%);inset:0}
+.titleScene{
+ mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),radial-gradient(ellipse at 50% 50%,black 61%,transparent 101%);
+ mask-composite:intersect;
+}
+.legion .heroCopy h1{font-size:clamp(18px,1.62vw,30px);color:#ffe199;letter-spacing:-.035em}
+.legion .heroCopy h2{font-weight:840;line-height:1.09;font-size:min(4.01vw,7.4svh,92px);max-width:none;letter-spacing:-.059em;margin-top:.48em;text-shadow:0 4px 20px #01091e9e}
+.legion .times{color:var(--gold);font-size:.9em;font-weight:660;margin-inline:.085em;vertical-align:.025em}
+.legion .heroCopy p{line-height:1.55;font-weight:540;margin-top:1.23em;color:#fffefb;font-size:clamp(17px,1.49vw,29px)}
+.library .action{background:var(--gold);color:#111324;box-shadow:0 3px 0 #c68026,0 9px 24px -9px #050716;letter-spacing:-.025em;font-weight:740}
+.library .action:hover{background:#ffe598}
+.library .action:active{transform:translateY(2px);box-shadow:0 1px 0 #a9621c}
+.library .learn{color:white}
+.library .learn:hover{color:var(--gold)}
+.library .learn:hover svg{stroke:currentColor}
+@media(min-width:781px) and (min-aspect-ratio:7/5) and (max-height:770px){
+ .legion .heroCopy h2{font-size:min(4.01vw,7.4svh)}
+ .legion .heroCopy p{margin-top:.9em}
+}
+@media(max-width:780px),(max-aspect-ratio:4/5){
+ .library .selector{width:91%;background:#071128bb}
+ .library .selector a{padding:clamp(8px,1.5vw,16px) 1.85vw;gap:2.1vw}
+ .library .selector img{width:clamp(35px,11.8vw,88px)}
+ .library .selector b{font-weight:680}
+ .cover.legion .poster:before{inset:0;background-size:auto 295%;opacity:.62}
+ .cover.legion:before{background:linear-gradient(#081121 0%,#06132c99 31%,#05152f66 50%,#061228ee 77%,var(--night) 97%)}
+ .legion .heroCopy h2{font-size:clamp(23px,6.72vw,38px);line-height:1.22;max-width:none;letter-spacing:-.045em;margin-top:0}
+ .legion .heroCopy p{margin-top:.66em;font-size:clamp(14px,4.05vw,22px)}
+ .legion .heroCopy{bottom:6%}
+ .titleScene{mask-image:linear-gradient(transparent,#000 6%,#000 95%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+}
+@media(max-width:480px) and (min-height:741px){
+ .titleScene{mask-image:linear-gradient(transparent,#000 5.2%,#000 96%,transparent)}
+}
+@media(max-height:740px) and (orientation:portrait){
+ .library .selector{top:65px}
+ .legion .heroCopy{bottom:3.3%}
+ .legion .heroCopy p{line-height:1.43;margin-top:.45em}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .library .selector{top:60px;width:90%}
+ .library .selector img{width:44px}
+ .library .selector a{padding:6px 12px}
+ .legion .heroCopy h2{font-size:min(4.24vw,6.4svh);max-width:none}
+ .legion .heroCopy p{font-size:14px;line-height:1.35;margin-top:.62em}
+ .cover.legion:before{background:linear-gradient(90deg,#050d24f5 0%,#080d29c4 37%,#0f12345e 68%,#05162dc7)}
+}
+
+@media(min-width:781px) and (max-aspect-ratio:1/1) and (min-aspect-ratio:4/5) {
+ .titleScene{--stack:1;left:50%}
+ .cover.legion .heroCopy{left:2%;width:96%;max-width:none;top:auto;bottom:5%;translate:none;text-align:center}
+ .legion .heroCopy h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .legion .heroCopy h2{font-size:clamp(32px,4.8vw,65px);margin:0}
+ .legion .heroCopy p{margin-top:.68em;font-size:clamp(18px,2.5vw,30px)}
+ .legion .heroActions{justify-content:center;margin-top:2.7svh}
+}
+/* A panel from the in-game comic sits beside its matching gameplay clip. */
+.games[data-game=legion] .scenes{
+ --gold:#8a4616;--ink:#151c2e;--cream:#fff2d8;--gap:clamp(30px,5vw,110px);
+ display:grid;position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(0,.97fr);
+ grid-template-areas:"panel copy" "panel film";gap:clamp(18px,1.65vw,32px) var(--gap);align-items:start;
+ padding:clamp(48px,5vw,92px) 0;color:var(--ink);max-width:1430px
+}
+.games[data-game=legion] .scenes:before{
+ content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background-color:var(--cream);
+ background-image:radial-gradient(ellipse 69% 98% at 77% 48%,#fffbf4 8%,#fffaf0ee 44%,transparent 100%),radial-gradient(#b95a251d .85px,transparent 1.15px);
+ background-size:auto,9px 9px;pointer-events:none
+}
+.games[data-game=legion] .feature{overflow:clip}
+.chapterArt{grid-area:panel;width:100%;aspect-ratio:540/490;overflow:hidden;align-self:center;position:relative}
+.chapterArt img{width:100%;height:auto;position:absolute;top:-28.8%}
+.chapterArt[data-frame="friend"]{mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(90deg,transparent,#000 2.8%,#000 97.2%,transparent);mask-composite:intersect}
+.chapterArt:not([data-frame="friend"]){border:4px solid #151426;background:#100d16;box-shadow:6px 6px #161427}
+.chapterArt[data-frame="invasion"] img{top:-27%}
+.chapterArt[data-frame="griffin"]{aspect-ratio:540/522}
+.chapterArt[data-frame="griffin"] img{top:-43.4%}
+@media(prefers-reduced-motion:no-preference){
+ .chapterArt img,.games[data-game=legion] #sceneView>*{animation:turnPage .42s var(--ease)}
+ @keyframes turnPage{from{opacity:.1;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+.games[data-game=legion] .sceneCopy{grid-area:copy;display:flex;flex-direction:column;align-self:end}
+.games[data-game=legion] .sceneCopy .dev{font-size:clamp(14px,1.08vw,20px);margin-bottom:.5em}
+.games[data-game=legion] .sceneCopy h2{font-size:clamp(23px,2.9vw,50px);font-weight:810;letter-spacing:-.052em}
+.games[data-game=legion] .sceneSelect{order:-1;margin:0 0 clamp(20px,2.8vw,54px);display:grid;grid-template-columns:repeat(3,1fr);gap:0;counter-reset:page}
+.games[data-game=legion] .sceneSelect button{color:#5f5c5a;border-color:#15203326;padding:.64em .1em;counter-increment:page;transition:color .25s,border-color .25s}
+.games[data-game=legion] .sceneSelect button:before{content:counter(page,decimal-leading-zero);font:700 1em/1 Barlow,sans-serif;letter-spacing:0;margin-right:.46em;color:#876e52}
+.games[data-game=legion] .sceneSelect button[aria-pressed=true]{border-color:#192138;color:#121931;font-weight:790}
+.games[data-game=legion] .sceneSelect button[aria-pressed=true]:before,.games[data-game=legion] .sceneSelect button:hover{color:#a34212}
+.games[data-game=legion] #synopsis{color:#3b3e42;max-width:26em;min-height:3.2em;margin-top:.85em;font-weight:520;line-height:1.6;font-size:clamp(16px,1.32vw,23px);text-wrap:balance}
+.games[data-game=legion] #sceneView{grid-area:film;align-self:start;isolation:isolate;aspect-ratio:2.2;width:100%;overflow:hidden;position:relative}
+.games[data-game=legion] #sceneView button{width:100%;height:100%;position:absolute;overflow:hidden}
+.games[data-game=legion] #sceneView img{max-height:100%;border-radius:0}
+.games[data-game=legion] #sceneView button img{position:absolute;height:100%;object-fit:cover;object-position:50% 70%;transition:transform .45s var(--ease)}
+.chapterArt[data-frame="friend"]~#sceneView button img{object-position:50% 72%}
+.games[data-game=legion] #sceneView button:hover img{transform:scale(1.05)}
+.games[data-game=legion] #sceneView button:focus-visible{outline-offset:-4px}
+.games[data-game=legion] #sceneView button span{position:absolute;bottom:8%;left:4%;width:auto;height:auto;font-size:clamp(14px,1.16vw,21px);border-radius:30px;background:#0a1328e8;display:flex;gap:.55em;color:#fff;padding:.62em 1.15em;font-weight:690;box-shadow:0 2px 8px #0002}
+.games[data-game=legion] #sceneView button span svg{width:1em;height:1em;color:#ffd36c}
+.games[data-game=legion] #sceneView button:hover span{scale:1.03}
+.games[data-game=legion] #sceneView>img{position:absolute;width:auto;object-fit:contain}
+.games[data-game=legion] .other{border:0}
+@media(max-width:780px),(max-aspect-ratio:4/5){
+ .games[data-game=legion] .scenes{width:89%;max-width:530px;grid-template-columns:100%;grid-template-areas:"copy" "panel" "film";padding:24px 0 40px;row-gap:18px}
+ .games[data-game=legion] .sceneCopy .dev{font-size:14px}
+ .games[data-game=legion] .sceneSelect button{font-size:clamp(14px,4vw,19px);min-height:44px}
+ .games[data-game=legion] .sceneCopy h2{font-size:clamp(22px,6.24vw,37px)}
+ .games[data-game=legion] #synopsis{margin-top:.55em;font-size:clamp(14px,4.05vw,20px)}
+ .chapterArt{justify-self:center;width:min(100%,46svh)}
+}
