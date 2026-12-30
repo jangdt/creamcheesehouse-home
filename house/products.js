@@ -8,11 +8,12 @@ const games=[
   ]},
  {key:'odyssey',genre:'군단 익스트랙션 RPG',name:'공주를 구하려다 오딧세이한 이야기',logo:'od-title.svg',thumb:'od-key.webp',
   line:'공주는 동쪽인데, 여긴 어디지?',detail:'공주를 구하러 나선 첫날, 네비가 지도를 거꾸로 들었다.<br>길을 잃은 세 친구 앞에 펼쳐진 무한 미궁.',
-  gallery:[
-   ['감시탑 탈환','감시탑을 빼앗으면 탈출구가 열려요.','od-tower','od-tower','더 챙길까, 지금 탈출할까?'],
-   ['추격대','추격대를 좁은 길목으로 유인하세요.','od-chase','od-chase','놈들이 모이면 반격!'],
-   ['미궁의 왕','동료들까지 붉은 칸 밖으로 이끄세요.','od-1','od-1','나만 피하면 안 돼!'],
-   ['불길 돌파','대열을 좁혀 불길 사이로 빠져나가세요.','od-blaze','od-2','불길이 갈라지는 순간']
+  heading:'던전을 더 돌까, 지금 탈출할까?',
+  clips:[
+   ['감시탑 탈환','od-tower','od-tower'],
+   ['추격대','od-chase','od-chase'],
+   ['미궁의 왕','od-1','od-1'],
+   ['불길 돌파','od-blaze','od-2']
   ]}
 ];
 const chapters=[
@@ -84,14 +85,7 @@ function gameView(){
   </div>`).join('')}
  </section>
  ${prologue()}
- <section class="scenes" tabindex="-1">
-  <figure class="chapterArt" hidden></figure>
-  <div class="sceneCopy"><div class="dev"></div><h2>플레이 장면</h2>
-   <div class="sceneSelect" role="group" aria-label="게임 장면 선택"></div>
-   <p aria-live="polite" id="synopsis"></p>
-  </div>
-  <div id="sceneView"></div>
- </section>
+ <section class="scenes" tabindex="-1" aria-labelledby="playHeading"></section>
  <div class="other"></div></article>`;
 }
 let titleLayout;
@@ -121,39 +115,57 @@ function chooseGame(i){
  all('.cover').forEach((a,j)=>a.inert=j!==i);
  all('[data-pick]').forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
  $('.story').hidden=!i;
- $('.chapterArt').hidden=!!i;
- $('.sceneCopy .dev').textContent=i?g.genre+'　·　개발 중':g.name+'　·　개발 중';
- $('.sceneSelect').innerHTML=g.gallery.map(([name,,poster],k)=>{
-  const thumb=i?`<span><img src="/media/${poster}.webp" loading="lazy" alt=""></span>`:'';
-  return `<button data-scene="${k}" aria-controls="synopsis sceneView">${thumb}${name}</button>`;
- }).join('');
  $('.other').innerHTML=`<a href="#${next.key}">${next.name}</a><a href="#studio">두 작업실로</a>`;
+ if(i)showExpedition(g);
+ else showLegion(g);
+}
+function showExpedition(g){
+ $('.scenes').id='expedition';
+ $('.scenes').innerHTML=`<div class="sceneCopy">
+  <div class="dev">${g.genre}　·　개발 중</div>
+  <h2 id="playHeading">${g.heading}</h2>
+ </div>
+ <div class="expeditionClips">
+  ${g.clips.map(([name,poster,file])=>`<button type="button" data-clip="${file}" aria-label="${name} 영상 보기" aria-haspopup="dialog">
+   <img src="/media/${poster}.webp" loading="lazy" alt="">
+   <span>${controlIcon('play')}${name}</span>
+  </button>`).join('')}
+ </div>`;
+ all('[data-clip]').forEach(btn=>btn.onclick=()=>screenFilm(btn.dataset.clip,btn.textContent.trim()));
+}
+function showLegion(g){
+ $('.scenes').removeAttribute('id');
+ $('.scenes').innerHTML=`<figure class="chapterArt"></figure>
+  <div class="sceneCopy"><div class="dev">${g.name}　·　개발 중</div><h2 id="playHeading">플레이 장면</h2>
+   <div class="sceneSelect" role="group" aria-label="게임 장면 선택"></div>
+   <p aria-live="polite" id="synopsis"></p>
+  </div>
+  <div id="sceneView"></div>`;
+ $('.sceneSelect').innerHTML=g.gallery.map(([name],k)=>`<button data-scene="${k}" aria-controls="synopsis sceneView">${name}</button>`).join('');
  function still(k){
   const [label,text,img,movie,heading]=g.gallery[k];
   $('.sceneCopy h2').textContent=heading;
   const art=`<img src="/media/${img}.webp" alt="">`;
   $('#synopsis').textContent=text;
   $('#sceneView').innerHTML=movie?`<button aria-label="${label} 영상 보기">${art}<span>${controlIcon('play')}</span></button>`:`<img src="/media/${img}.webp" alt="신전의 수호자 그리핀">`;
-  if(!i){
-   const [frame,description,cta]=chapters[k];
-   const panel=$('.chapterArt');
-   panel.dataset.frame=frame;
-   panel.innerHTML=`<img src="/media/r54-${frame}.png" alt="${description}" width="540" height="960">`;
-   if(movie){
-    const btn=$('#sceneView button');
-    btn.setAttribute('aria-label',cta);
-    btn.querySelector('span').insertAdjacentText('beforeend',cta);
-   }
+  const [frame,description,cta]=chapters[k];
+  const panel=$('.chapterArt');
+  panel.dataset.frame=frame;
+  panel.innerHTML=`<img src="/media/r54-${frame}.png" alt="${description}" width="540" height="960">`;
+  if(movie){
+   const btn=$('#sceneView button');
+   btn.setAttribute('aria-label',cta);
+   btn.querySelector('span').insertAdjacentText('beforeend',cta);
+   btn.onclick=()=>screenFilm(movie,label);
   }
-  if(movie)$('#sceneView button').onclick=()=>screenFilm(movie,label);
   all('[data-scene]').forEach((b,j)=>b.setAttribute('aria-pressed',k===j));
  }
  const buttons=all('[data-scene]');
  buttons.forEach((b,k)=>{
   b.onclick=()=>still(k);
   b.onkeydown=e=>{
-   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key];
-   if(!step||(!i&&Math.abs(step)>1))return;
+   const step={ArrowLeft:-1,ArrowRight:1}[e.key];
+   if(!step)return;
    e.preventDefault();
    const target=buttons[(k+step+buttons.length)%buttons.length];
    target.focus({preventScroll:true});target.click();
