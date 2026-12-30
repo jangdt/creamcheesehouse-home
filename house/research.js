@@ -4,7 +4,7 @@ const dec=(v,n=1)=>v.toLocaleString('ko-KR',{minimumFractionDigits:n,maximumFrac
 const pct=(v,suffix='%')=>v==null?'—':(v<0?'−':v>0?'+':'')+dec(Math.abs(v)*100)+suffix;
 const tone=v=>v<0?'fall':'gain';
 const dshort=n=>n.slice(-4,-2)+'.'+n.slice(-2);
-const topLine=(num,name,m,date)=>`<div class="deck"><h2><span>0${num}</span>${name}</h2><small>${m.city} · ${date} <em>예시</em></small></div>`;
+const topLine=(num,name,m,date)=>`<div class="deck"><h2><span>0${num}</span>${name}</h2><small>${m.city} · ${date} <em>모의</em></small></div>`;
 function spark(values,uid){
  const lo=Math.min(...values),h=Math.max(...values)-lo||1;
  const path=values.map((v,i)=>(i?'L':'M')+(i/(values.length-1)*280).toFixed(2)+' '+(76-69*(v-lo)/h).toFixed(2)).join('');
@@ -153,15 +153,28 @@ function marketDesk(i,m){
   const options=pick('브리핑 선택',['마감','모닝'],'issue');
   const am=settings.issue;
   if(i&&am){
-   note('개장 전부터 힘이 빠진<br>미국 증시','장전 등락이 집계된 241개 종목 가운데 165개가 하락했습니다.',splitBar('장전 등락 종목',62,165),options);
-   rank('장전 ETF 등락률','',[['SPY',-.13],['QQQ',-.37],['IWM',-.40]],'%','뉴욕 07시 35분 · 전일 종가 대비',2);return
+   const {day,n,up,down,prices}=S.morning;
+   time(day);
+   note(up===down?'장전 등락 종목 수 동일':(up>down?'상승':'하락')+' 종목이 더 많은<br>미국 장전 시장',
+    '집계한 '+dec(n,0)+'개 종목 중 '+dec(n-up-down,0)+'개는 보합입니다.',
+    splitBar('장전 등락 종목',up,down),options);
+   rank('장전 ETF 등락률','',['SPY','QQQ','IWM'].map((t,j)=>[t,prices[j]]),'%','장전 시세 · 전일 종가 대비',2);return
   }
   const rows=S.indices[i].slice(am*2,am*2+2);
   const names=i?['S&P 500 · SPY','나스닥 100 · QQQ']:am?['나스닥','필라델피아 반도체']:m.indices;
-  const copy=i?['에너지가 버틴 날,<br>반도체는 약세','에너지 업종은 평균 1.39% 올랐고, 반도체 ETF인 SOXX는 1.85% 내렸습니다.']:am?['간밤의 미국 증시,<br>반도체가 더 밀렸다','필라델피아 반도체지수가 나스닥보다 1.33%p 더 내렸습니다.']:['코스피는 하락,<br>코스닥은 2%대 상승','삼성전자와 SK하이닉스가 나란히 2% 넘게 내렸습니다. 두 지수의 등락률 차이는 '+dec(rows[1].pct-rows[0].pct,2)+'%p였습니다.'];
-  note(...copy,`<div class="pairRows">${rows.map((r,k)=>quoteLine(names[k],(i?'$':'')+dec(r.value,2),rateLabel(r.pct,2),k)).join('')}</div>`,options);
-  const series=rows.map(r=>delta(r.spark)),days=S.indexDays[i||am];
-  compare('최근 30거래일 누적 등락률','',days,series,names.map(n=>n.split(' · ').at(-1)),n=>rateLabel(n),am?'미국 12월 29일 마감 · 첫 거래일 종가 기준':i?'SPY와 QQQ의 첫 거래일 종가 기준':'코스피와 코스닥의 첫 거래일 종가 기준');
+  const short=i?['SPY','QQQ']:am?['나스닥','반도체 지수']:names;
+  const direction=v=>v>0?'상승':v<0?'하락':'보합';
+  const gap=Math.abs(rows[1].pct-rows[0].pct);
+  const head=short[0]+' '+direction(rows[0].pct)+',<br>'+short[1]+' '+direction(rows[1].pct);
+  time(rows[0].date);
+  note(head,'전일 대비 등락률 차이는 '+dec(gap,2)+'%p입니다.',
+   `<div class="pairRows">${rows.map((r,k)=>quoteLine(names[k],(i?'$':'')+dec(r.value,2),rateLabel(r.pct,2),k)).join('')}</div>`,options);
+  const series=rows.map(r=>delta(r.spark)),calendar=S.indexDays[i||am];
+  // During a split release the US calendar may be one session ahead of the Korean morning report.
+  const same=calendar.at(-1)===rows[0].date;
+  const days=same?calendar:series[0].map((_,j)=>j===29?md(rows[0].date):(29-j)+'일 전');
+  compare('최근 30거래일 누적 등락률','',days,series,names.map(n=>n.split(' · ').at(-1)),v=>rateLabel(v),
+    (am?'미국 '+md(rows[0].date)+' 마감 · ':'')+'첫 거래일 종가 기준'+(same?'':' · 거래일 단위'),same?md:d=>d);
  }
  function margin(){
   const c=S.credit;
@@ -212,15 +225,18 @@ function marketDesk(i,m){
  function fed(){
   const a=S.rates,r=a[0];time(S.fed);
   note('다음 FOMC 금리 인상 확률','',`<div class="mainQuote">${dec(r.hike)}%</div><p class="changeLine">${stamp(r.end)} 회의 · 일주일 전 ${dec(r.hike_wk)}%</p><p class="lede">연방기금 선물 가격에 반영된 시장의 기대입니다. 실제 금리 결정과 다를 수 있습니다.</p>`);
-  compare('회의별 예상 금리','',a.map(r=>r.end),['rate','rate_wk'].map(k=>a.map(r=>r[k])),['이번 주','지난주'],v=>dec(v,2)+'%','30일 연방기금 선물 기준 · 2027년 회의')
+  compare('회의별 예상 금리','',a.map(r=>r.end),['rate','rate_wk'].map(k=>a.map(r=>r[k])),['이번 주','지난주'],v=>dec(v,2)+'%','30일 연방기금 선물 기준')
  }
  function earnings(){
-  const [n,up]=S.earnCount[i],options=pick('실적 비교',i?['전년 동기','직전 분기']:['2분기','3분기'],'earn',i?0:1);
-  note('영업이익이 늘어난 종목','',`<div class="mainQuote">${up}개<small> / ${n}개</small></div><p class="changeLine">2026년 3분기 · 전년 동기 대비</p><div class="profitMeter"><i style="width:${up/n*100}%"></i></div><p class="dataNote">${m.name} 분석 종목 중 전년 실적과 비교 가능한 종목 기준</p>`);
-  rank(i?'3분기 영업이익':'영업이익 증감률',options,S.earnings[i].map(row=>[row[0],row[settings.earn+1]]),'%',i?'2026년 3분기 · 선택한 기간 대비':'2026년 기업별 영업이익 · 직전 분기 대비',i?2:1)
+  const quarter=q=>q.slice(0,4)+'년 '+q.at(-1)+'분기';
+  const period=quarter(S.quarters[i]);
+  time(S.earnDay[i]);
+  const [n,up]=S.earnCount[i],options=pick('실적 비교',i?['전년 동기','직전 분기']:S.comparison.map(q=>q.at(-1)+'분기'),'earn',i?0:1);
+  note('영업이익이 늘어난 종목','',`<div class="mainQuote">${up}개<small> / ${n}개</small></div><p class="changeLine">${period} · 전년 동기 대비</p><div class="profitMeter"><i style="width:${up/n*100}%"></i></div><p class="dataNote">${m.name} 분석 종목 중 전년 실적과 비교 가능한 종목 기준</p>`);
+  rank('영업이익 증감률',options,S.earnings[i].map(row=>[row[0],row[settings.earn+1]]),'%',i?period+' · 선택한 기간 대비':quarter(S.comparison[settings.earn])+' · 직전 분기 대비',i?2:1)
  }
  function sector(){
-  const a=S.sectors;
+  const a=S.sectors;time(S.sectorDay);
   note('업종별 등락률','',`<div class="mainQuote">${dec(a[0][1]-a.at(-1)[1],2)}<small>%p</small></div><p class="changeLine">${a[0][0]}와 ${a.at(-1)[0]}의 하루 등락률 차이</p>`);
   rank('미국 11개 업종','',a,'%','분석 대상 종목 동일 가중 · 전일 대비',2)
  }
@@ -244,7 +260,7 @@ function marketDesk(i,m){
   $('.terminal').hidden=!terminal;
   grid.classList.toggle('signals',terminal);
   left.innerHTML='';right.innerHTML='';
-  if(terminal){left.hidden=false;note('이동평균선 아래에 있는 종목','20일선과 200일선 아래에 있는 종목 비율을 거래일별로 비교합니다.')}
+  if(terminal){time(historyData[i*2].at(-1)[0]);left.hidden=false;note('이동평균선 아래에 있는 종목','20일선과 200일선 아래에 있는 종목 비율을 거래일별로 비교합니다.')}
   else ({'브리핑':brief,'신용':margin,'외국인':foreign,'실적':earnings,'수출':exportsPanel,'FOMC':fed,'반도체':chips,'섹터':sector,'ETF':funds,'옵션':options})[labels[topic]]();
   grid.querySelectorAll('.switches button').forEach(b=>b.onclick=()=>{
    const name=Object.keys(b.dataset)[0];
@@ -375,6 +391,7 @@ function instrumentDesk(i,m){
  const trend=t=>({bearish:'하락',bullish:'상승',neutral:'중립'})[t]||'자료 없음';
  function paintChart(){
   const s=batch[which],close=s.price.at(-1),diff=close-s.price.at(-2);
+  $('.method .deck').outerHTML=chapter(2,'종목 분석',m,s.days.at(-1));
   const [lo,hi,eq,lower,upper]=s.zone;
   const showMap=tool&&!chart,pl=s.plan,quoted=showMap&&pl.time;
   const ref=quoted?pl.quote:close;
@@ -493,7 +510,9 @@ const strategySummaries={
 };
 
 function assembleResearch(i,m){
- const date=stamp(samples.dates[i]);
+ const date=stamp(samples.lab[i].days.at(-1));
+ const ends=samples.paper[i].filter(Boolean).map(r=>stamp(r.end)).sort();
+ const recordDate=ends.length?ends.at(-1):stamp(samples.dates[i]);
  const buttons=(arr,attr)=>arr.map(([label],k)=>`<button ${attr}="${k}" aria-pressed="false">${label}</button>`).join('');
  const press=(selector,k)=>all(selector).forEach((el,j)=>el.setAttribute('aria-pressed',j===k));
  marketDesk(i,m);
@@ -603,7 +622,7 @@ function assembleResearch(i,m){
  more.onclick=()=>expand(more.getAttribute('aria-expanded')!=='true');
  all('[data-test]').forEach((el,k)=>el.onclick=()=>showSelection(k));
  inspect(0);expand(false);
- $('.record').innerHTML=`<div class="desk">${topLine(4,'전략별 운용 기록',m,date)}
+ $('.record').innerHTML=`<div class="desk">${topLine(4,'전략별 운용 기록',m,recordDate)}
  <div class="reading"><div><h3>종목을 고른 기준과<br>그 후의 성적표</h3>
  <p>${m.strategies.length}가지 전략의 선정 기준을 펼쳐 보세요. 모의 기록이 있으면 시장 대비 수익률과 최대 낙폭도 함께 표시합니다.</p>
  <a class="action" href="${service(m)}" target="_blank" rel="noopener">오늘 최고의 ${m.name} 바로가기</a></div>

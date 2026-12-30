@@ -1,0 +1,38 @@
+name: Refresh market snapshots
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-market-snapshots
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Read the two public editions and validate observation dates
+        run: python3 .github/refresh.py
+      - name: Publish changed series only
+        run: |
+          set -eu
+          git add -- house/research-data.js house/market-data.js index.html today/index.html games/index.html legion/index.html odyssey/index.html products/index.html
+          if git diff --cached --quiet; then
+            echo 'No changes to the published snapshot.'
+            exit 0
+          fi
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh dated public market charts'
+          git push origin HEAD:main

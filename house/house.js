@@ -36,7 +36,7 @@ media.onclick=e=>{if(e.target===media)media.close()};
 media.onclose=()=>{const v=media.querySelector('video');v.pause();v.removeAttribute('src');v.load()}
 function screenFilm(file,label){
  const v=media.querySelector('video');media.setAttribute('aria-label',label);
- v.src='/media/'+file+'.mp4';v.setAttribute('aria-label',label);v.muted=file!=='lg-trailer';v.loop=file!=='lg-trailer';media.showModal();v.play().catch(()=>{});
+ v.src='/media/'+file+'.mp4'+(file==='lg-trailer'&&v.dataset.trailer?'?v='+v.dataset.trailer:'');v.setAttribute('aria-label',label);v.muted=file!=='lg-trailer';v.loop=file!=='lg-trailer';media.showModal();v.play().catch(()=>{});
 }
 function interrupt(){cancelAnimationFrame(goFrame)}
 for(const ev of ['wheel','touchstart','keydown','pointerdown']) addEventListener(ev,interrupt,{passive:true})
