@@ -53,8 +53,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="/breeze/type.css" />
-    <link rel="stylesheet" href="/breeze/house.css?v=3" />
-    <script defer src="/breeze/journey.js?v=3"></script>
+    <link rel="stylesheet" href="/breeze/house.css?v=4" />
+    <script defer src="/breeze/journey.js?v=4"></script>
   </head>
   <body>
     <a class="skip" href="#about">회사 연혁과 연락처로 건너뛰기</a>
@@ -77,8 +77,8 @@
               width="1280"
               height="720"
             ></canvas>
-            <h1 id="motto">세상을 더 풍요롭고 더 재미 있게</h1>
           </div>
+          <h1 id="motto">세상을 더 풍요롭고 더 재미 있게</h1>
           <header>
             <a class="wordmark" href="/" aria-label="크림치즈하우스 처음으로"
               >CREAMCHEESE HOUSE</a
@@ -112,12 +112,14 @@
             보입니다.
           </p>
           <div id="choices" class="choices" hidden>
-            <button data-room="-1">
-              <span>더 풍요롭게</span><span>투자 이야기 <i></i></span>
-            </button>
-            <button data-room="1">
-              <span>더 재미있게</span><span>게임 이야기 <i></i></span>
-            </button>
+            <span
+              ><button data-room="-1" aria-controls="invest">투자</button
+              >와</span
+            >
+            <span
+              ><button data-room="1" aria-controls="games">게임</button
+              >으로</span
+            >
           </div>
           <div class="story" hidden>
             <div id="invest" hidden>

@@ -404,28 +404,30 @@
     let u = progress(a, b, t);
     return u * (1 - u) * 4;
   }
-  // The butterfly, the lettering and the cats use the same camera and clock.
-  // Keeping the source in the heading also gives stills and screen readers the same copy.
-  const phrase = document.querySelector("#motto").textContent.trim();
+  // Reveal the real heading in the butterfly's wake. The camera can then
+  // follow the cats without moving the lettering or redrawing it every frame.
+  const motto = document.querySelector("#motto");
+  const phrase = motto.textContent.trim();
   const titleFont = "810 100px House, sans-serif";
-  const titleAspect = 0.86;
-  let lettering;
-  function typeset() {
-    ctx.save();
-    ctx.font = titleFont;
-    const glyphs = [];
-    let x = 0;
-    for (const ch of phrase) {
-      if (ch === " ") {
-        x += 26;
-        continue;
-      }
-      const width = ctx.measureText(ch).width;
-      glyphs.push({ ch, x: x + width / 2 });
-      x += width + 1.2;
+  motto.setAttribute("aria-label", phrase);
+  const letters = Array.from(phrase, (ch) => {
+    const span = document.createElement("span");
+    span.textContent = ch;
+    return span;
+  });
+  motto.replaceChildren(...letters);
+  let revealed = false;
+  function reveal(lead) {
+    if (revealed) return;
+    revealed = lead >= 1.1;
+    for (const letter of letters) {
+      const u = letter.center;
+      const enter = revealed ? 1 : sm(u - 0.014, u + 0.11, lead);
+      letter.style.opacity = enter;
+      letter.style.transform = revealed
+        ? ""
+        : "translateY(" + 18 * (1 - enter) + "%)";
     }
-    ctx.restore();
-    return { glyphs, width: x - 1.2 };
   }
 
   function glint(x, y, r, opacity) {
@@ -441,40 +443,6 @@
       ctx.rotate(PI / 2);
     }
     ctx.fill();
-    ctx.restore();
-  }
-
-  function meadowWords(t, width, lead) {
-    if (!lettering) lettering = typeset();
-    const k = width / lettering.width;
-    ctx.save();
-    ctx.translate(818 + 10 * t, 181 + max(0, width - 900) * 0.04);
-    ctx.scale(k, k / titleAspect);
-    ctx.font = titleFont;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    const unit = ctx.getTransform().d;
-    for (const g of lettering.glyphs) {
-      const u = g.x / lettering.width;
-      const enter = sparse.matches ? 1 : sm(u - 0.014, u + 0.11, lead);
-      const leave = sparse.matches ? 0 : sm(3.49 + u * 0.32, 3.98 + u * 0.3, t);
-      if (enter === 0 || leave === 1) continue;
-      const x = g.x - lettering.width / 2;
-      const y = 36 + 18 * (1 - enter) - 15 * leave;
-      ctx.globalAlpha = enter * (1 - leave);
-      // Recessed edge: shade the upper cut, catch daylight along the lower lip.
-      ctx.shadowBlur = unit * 3;
-      ctx.shadowColor = "rgba(12,25,32,.36)";
-      ctx.fillStyle = "rgba(11,23,28,.64)";
-      ctx.fillText(g.ch, x, y - 1.6);
-      ctx.shadowBlur = unit * 12;
-      ctx.shadowColor = "rgba(255,253,240,.82)";
-      ctx.fillStyle = "rgba(255,255,248,.93)";
-      ctx.fillText(g.ch, x, y + 2.7);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#000";
-      ctx.fillText(g.ch, x, y);
-    }
     ctx.restore();
   }
 
@@ -520,7 +488,7 @@
         ],
       ) +
       sin(t * 15) * 7;
-    meadowWords(t, width, t < 1.09 ? lead : 1.2);
+    reveal(t < 1.09 ? lead : 1.2);
     // A brief trail of pollen picks up the sunlight between the wings.
     if (t < 1.65 && !sparse.matches) {
       for (let j = 0; j < 32; j++) {
@@ -540,7 +508,7 @@
     let z = 1.044 + 0.075 * sm(0, 3.95, t),
       x = 823 + 18 * sm(0.63, 2.83, t) + 34 * sm(3.48, 4.38, t);
     shot(0, t, tm, z, x, 484 + 8 * sin(t * 1.2));
-    // Extend the sky on portrait screens, then paint the lettering over it.
+    // Extend the sky on portrait screens.
     if (skyFade) {
       ctx.save();
       ctx.setTransform(C.width / W, 0, 0, C.height / H, 0, 0);
@@ -937,7 +905,11 @@
       skyFade.addColorStop(0.46, "#ffffff96");
       skyFade.addColorStop(1, "#ffffff00");
     }
-    const px = max(surface.clientWidth / W, surface.clientHeight / H);
+    // Use the meadow scale even when the studio close-up has a different crop.
+    const px =
+      w / h <= 0.8
+        ? (0.61 * w) / H
+        : max(surface.clientWidth / W, surface.clientHeight / H);
     const head = el("header");
     const ceiling = head.offsetTop + head.offsetHeight;
     const left = head.offsetLeft + el(".wordmark").offsetWidth;
@@ -949,10 +921,19 @@
       ceiling + 8 < h / 2 - 385 * px
         ? ideal
         : clamp(((clear - 13) * 2) / (1.14 * px), 490, ideal);
-    frame.style.setProperty(
-      "--ink-size",
-      Math.max(14, (inkWidth * px) / 10.6) + "px",
+    const size = max(14, (inkWidth * px * 1.09) / 10.8);
+    // Keep clear of the header on small landscape screens.
+    const y = max(
+      h * 0.12,
+      (w / h <= 0.8 ? 0.51 : 0.5) * h - 328 * px,
+      clear < size * 5.4 + 8 ? ceiling + size * 0.6 + 6 : 0,
     );
+    motto.style.setProperty("--ink-size", size + "px");
+    motto.style.setProperty("--ink-y", y + "px");
+    const width = motto.offsetWidth;
+    for (const letter of letters) {
+      letter.center = (letter.offsetLeft + letter.offsetWidth / 2) / width;
+    }
     track = max(1, journey.offsetHeight - frame.offsetHeight);
     if (animated) resize(dims());
   }
@@ -984,7 +965,8 @@
         else b.removeAttribute("aria-current");
       });
     }
-    frame.style.setProperty("--intro", 1 - sm(3.15, 4.14, at));
+    if (s !== 0 || (ready && !animated) || sparse.matches || !auto) reveal(1.2);
+    motto.style.setProperty("--travel", sm(3.1, 4.32, at));
     frame.style.setProperty("--arrived", arrived);
     const inside = at >= 14.45;
     advance.hidden = inside;
@@ -1043,6 +1025,7 @@
     queue();
   }
   function seek(time, run = false, desk = 0) {
+    if (time === 0 && run) revealed = false;
     at = time;
     room = desk;
     auto = run;
