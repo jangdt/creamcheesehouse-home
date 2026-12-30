@@ -1,59 +1,227 @@
 <!doctype html>
 <html lang="ko">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>크림치즈하우스 — CREAMCHEESE HOUSE</title>
-<meta name="description" content="투자와 게임으로 세상을 더 풍요롭게. 서울에서 투자 콘텐츠와 게임을 만들어요.">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="home.css"><link rel="canonical" href="https://www.creamcheesehouse.com/">
-<link rel="icon" type="image/svg+xml" href="mark.svg"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=1230h">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1230h">
-<meta name="theme-color" content="#fa9d88">
-<meta property="og:type" content="website"><meta property="og:site_name" content="크림치즈하우스"><meta property="og:locale" content="ko_KR">
-<meta property="og:url" content="https://www.creamcheesehouse.com/"><meta property="og:title" content="크림치즈하우스 — CREAMCHEESE HOUSE"><meta property="og:description" content="투자와 게임으로 세상을 더 풍요롭게. 서울에서 투자 콘텐츠와 게임을 만들어요.">
-<meta property="og:image" content="https://www.creamcheesehouse.com/og.png?v=1230h"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-</head>
-<body class="home">
-<header></header>
-<main>
-<div class="stage">
-<div class="sky"><div class="evening"></div><div class="cloud"></div><div class="cloud far"></div><div class="sun"></div></div>
-<div id="scene" aria-hidden="true"></div><div id="still"><img alt="언덕 위 크림색 집의 세 창과 벤치에 앉은 크림이와 치즈" fetchpriority="high"></div>
-<script>
-{
- const ratio=innerWidth/innerHeight;
- const format=ratio<.61?'m':ratio<=1?'t':ratio>1.76?'w':'p';
- const frame=Math.max(0,['','#today','#legion','#odyssey','#about'].indexOf(location.hash));
- const cover=document.querySelector('#still img');
- let welcome=!location.hash&&!new URLSearchParams(location.search).has('t')&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
- try{welcome=welcome&&!sessionStorage.getItem('houseSeen')}catch{}
- if(welcome)cover.dataset.welcome='';
- if(frame!==1)cover.src='media/'+(welcome?'h-'+format+'-start':format+frame)+'.webp';
-}
-</script>
-<div class="market" hidden>
- <a class="market-frame" href="today/" tabindex="-1" aria-label="오늘 최고의 국장 · 미장">
-  <div class="market-wood"><div class="market-view">
-   <img width="1536" height="1024" alt="위층 창가에 나란히 앉아 서울의 아침을 바라보는 크림과 치즈">
-   <img width="1536" height="1024" alt="같은 창가에서 뉴욕의 밤을 바라보는 크림과 치즈">
-  </div></div>
- </a>
-</div>
-<button class="cats" hidden aria-label="크림이와 치즈 쓰다듬기"></button>
-<div class="portals">
-<a href="today/" aria-label="오늘 최고의 국장 · 미장"><i></i><span>오늘 최고의 국장 · 미장</span></a>
-<a href="legion/" aria-label="나는 군단이다!"><i></i><span>나는 군단이다!</span></a>
-<a href="odyssey/" aria-label="공주를 구하려다 오딧세이한 이야기"><i></i><span>공주를 구하려다 오딧세이한 이야기</span></a>
-</div>
-<section class="lead"><span class="visually-hidden" role="img" aria-label="언덕 위 크림색 집의 세 창과 벤치에 앉은 크림이와 치즈"></span><h1>투자와 게임으로<br>세상을 더 풍요롭게.</h1></section>
-<section class="room"><a href="today/"><h2>오늘 최고의<br>국장 · 미장</h2><p>한국과 미국의 주식시장을 데이터로 읽어요.</p><b>들어가기 <i></i></b></a></section>
-<section class="room"><a href="legion/"><h2>나는 군단이다!</h2><p>던전 경영 × 실시간 디펜스</p><b>들어가기 <i></i></b></a></section>
-<section class="room"><a href="odyssey/"><h2>공주를 구하려다<br>오딧세이한 이야기</h2><p>익스트랙션 액션 RPG</p><b>들어가기 <i></i></b></a></section>
-<section class="end"><h2>크림치즈하우스</h2><p>서울에서 투자 콘텐츠와 게임을 만들어요.</p><div class="contact"><a href="mailto:contact@creamcheesehouse.com">contact@creamcheesehouse.com</a>
-<button class="copy" aria-label="메일 주소 복사" title="메일 주소 복사"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><span role="status"></span></div></section>
-<button class="down" aria-label="다음 창"><i></i></button>
-<nav class="stops" aria-label="장면 이동"><button aria-label="집"></button><button aria-label="오늘 최고의 국장 · 미장"></button><button aria-label="나는 군단이다!"></button><button aria-label="공주를 구하려다 오딧세이한 이야기"></button><button aria-label="회사 소개"></button></nav>
-</div>
-</main>
-<script src="base.js"></script><script type="module" src="home.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>크림치즈하우스 — CREAMCHEESE HOUSE</title>
+    <meta
+      name="description"
+      content="투자와 게임으로 세상을 더 풍요롭게 더 재미있게. 크림이와 치즈가 사는 집에서 크림치즈하우스의 투자와 게임 개발 이야기를 만나보세요."
+    />
+    <link rel="canonical" href="https://www.creamcheesehouse.com/" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#fffaf0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="크림치즈하우스" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="https://www.creamcheesehouse.com/" />
+    <meta property="og:title" content="크림치즈하우스 — CREAMCHEESE HOUSE" />
+    <meta
+      property="og:description"
+      content="투자와 게임으로 세상을 더 풍요롭게 더 재미있게"
+    />
+    <meta
+      property="og:image"
+      content="https://www.creamcheesehouse.com/breeze/share.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href="/breeze/hello.webp"
+      as="image"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      href="/brand.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/breeze/type.css" />
+    <link rel="stylesheet" href="/breeze/house.css" />
+    <script defer src="/breeze/journey.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#about">회사 연혁과 연락처로 건너뛰기</a>
+    <main>
+      <section class="journey" aria-labelledby="motto" id="top">
+        <div class="frame" id="scene" data-scene="0">
+          <div class="sky" aria-hidden="true"></div>
+          <div class="painting" aria-hidden="true">
+            <img
+              id="still"
+              src="/breeze/hello.webp"
+              width="1600"
+              height="900"
+              fetchpriority="high"
+              alt=""
+            />
+            <canvas id="film" width="1280" height="720"></canvas>
+          </div>
+          <header>
+            <a class="wordmark" href="/" aria-label="크림치즈하우스 처음으로"
+              ><img src="/mark.svg" width="42" height="42" alt="" /><span
+                >CREAMCHEESE<br />HOUSE</span
+              ></a
+            >
+            <div class="tools">
+              <button
+                id="play"
+                aria-label="애니메이션 일시 정지"
+                title="애니메이션 일시 정지"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="pause" d="M8 5v14M16 5v14" />
+                  <path class="play" d="M7 4l12 8-12 8Z" />
+                  <path class="again" d="M4 10a8.1 8.1 0 1 1 1.4 7M4 4v6h6" />
+                </svg>
+              </button>
+              <button
+                id="menu"
+                aria-haspopup="dialog"
+                aria-controls="guide"
+                aria-expanded="false"
+              >
+                메뉴<span aria-hidden="true"></span>
+              </button>
+            </div>
+          </header>
+          <div class="intro">
+            <h1 id="motto">
+              <span>투자와 게임으로</span>
+              <span>세상을 더 풍요롭게 더 재미있게</span>
+            </h1>
+            <p class="sr-only">
+              크림이와 치즈가 초원에서 나비를 쫓다 집으로 달려갑니다. 문을 열면
+              주식 차트가 있는 책상과 게임 속 세계가 펼쳐진 책상이 나란히
+              보입니다.
+            </p>
+          </div>
+          <div id="choices" class="choices" hidden>
+            <button data-room="-1">
+              <span>더 풍요롭게</span><span>투자 이야기 보기 <i></i></span>
+            </button>
+            <button data-room="1">
+              <span>더 재미있게</span><span>게임 이야기 보기 <i></i></span>
+            </button>
+          </div>
+          <div class="story" hidden>
+            <div id="invest" hidden>
+              <h2>더 풍요롭게</h2>
+              <p>
+                주가 차트의 선 하나에도 기업의 이야기가 담겨 있습니다.<br />
+                크림치즈하우스는 기업을 살피고 시장 데이터를 연구하며 주식
+                트레이딩 시스템을 만듭니다.
+              </p>
+            </div>
+            <div id="games" hidden>
+              <h2>더 재미있게</h2>
+              <p>
+                스케치 한 장에서 출발한 작은 세계가 누군가의 놀이터가 됩니다.<br />
+                크림치즈하우스는 그 안에서 직접 탐험하고 새로운 길을 찾는 재미를
+                게임으로 만듭니다.
+              </p>
+            </div>
+            <button id="back"><i></i> 두 공간으로 돌아가기</button>
+          </div>
+          <div class="bar" hidden>
+            <nav aria-label="장면으로 이동" id="scenes">
+              <button
+                data-time="0"
+                aria-label="초원"
+                title="초원"
+                aria-current="step"
+              ></button>
+              <button
+                data-time="5"
+                aria-label="집으로 가는 길"
+                title="집으로 가는 길"
+              ></button>
+              <button data-time="9.25" aria-label="현관" title="현관"></button>
+              <button
+                data-time="16.4"
+                aria-label="두 작업실"
+                title="두 작업실"
+              ></button>
+            </nav>
+            <button id="advance"><span>집으로 바로 가기</span><i></i></button>
+          </div>
+        </div>
+      </section>
+      <section id="about" aria-labelledby="company" tabindex="-1">
+        <div class="record">
+          <div class="contact">
+            <h2 id="company">크림치즈하우스</h2>
+            <p>투자와 게임으로 세상을 더 풍요롭게 더 재미있게</p>
+            <a href="mailto:contact@creamcheesehouse.com" id="email"
+              >contact@creamcheesehouse.com <i></i
+            ></a>
+          </div>
+          <div class="history">
+            <h3>연혁</h3>
+            <ol>
+              <li>
+                <time datetime="2026-10-08">2026. 10. 08</time>주식 투자 유튜브
+                채널 개설
+              </li>
+              <li>
+                <time datetime="2026-10-09">2026. 10. 09</time>회사 도메인과
+                브랜드 문구 소개
+              </li>
+              <li>
+                <time datetime="2026-10-14">2026. 10. 14</time>미국 주식시장
+                콘텐츠 공개
+              </li>
+              <li>
+                <time datetime="2026-10-15">2026. 10. 15</time>게임 개발
+                프로젝트 시작
+              </li>
+              <li>
+                <time datetime="2026-12">2026. 12</time>새 게임 프로젝트 착수
+              </li>
+            </ol>
+          </div>
+        </div>
+        <footer>
+          <small>© 2026 CREAMCHEESE HOUSE</small
+          ><a href="#top" class="restart">처음으로 <i></i></a>
+        </footer>
+      </section>
+    </main>
+    <dialog id="guide" aria-label="메뉴">
+      <form method="dialog">
+        <button aria-label="닫기" autofocus>
+          닫기
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19" />
+          </svg>
+        </button>
+      </form>
+      <nav aria-label="주요 메뉴">
+        <a href="#top" class="restart">처음으로 <i></i></a>
+        <a href="#investment" data-room="-1">투자 이야기 <i></i></a>
+        <a href="#game" data-room="1">게임 이야기 <i></i></a>
+        <a href="#about">연혁과 연락처 <i></i></a>
+      </nav>
+    </dialog>
+    <noscript
+      ><style>
+        .tools {
+          display: none;
+        }
+        .frame {
+          height: 84svh;
+        }
+      </style></noscript
+    >
+  </body>
+</html>
