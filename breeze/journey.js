@@ -487,7 +487,8 @@
           345, 1.94, 312, 2.43, 269, 2.93, 320, 3.4, 368, 3.82, 252, 4.44, 128,
         ],
       ) +
-      sin(t * 15) * 7;
+      sin(t * 15) * 7 +
+      meadowOffset;
     reveal(t < 1.09 ? lead : 1.2);
     // A brief trail of pollen picks up the sunlight between the wings.
     if (t < 1.65 && !sparse.matches) {
@@ -497,7 +498,8 @@
         if (age < 0 || age > 0.54) continue;
         const d = age / 0.54;
         const x = start + flight * u + d * 41;
-        const y = 237 + sin(u * 12) * 12 + rand(j + 1) * 26 + 18 * d;
+        const y =
+          237 + meadowOffset + sin(u * 12) * 12 + rand(j + 1) * 26 + 18 * d;
         glint(x, y, 3 + rand(j) * 6, sin(d * PI) * 0.94);
       }
     }
@@ -562,7 +564,7 @@
     let xg = 1300 - 143 * sm(0.79, 1.65, t) - 64 * sm(3.13, 3.86, t),
       xc = 389 + 137 * sm(1.99, 2.95, t);
     let yg = 755 - 164 * g1 - 124 * g2,
-      yc = 761 - 155 * c1;
+      yc = 761 - (155 - meadowOffset) * c1;
     let cg = 1.107,
       cr = 1.218;
     shadow(xc, 760, 470, 1 - 0.53 * c1);
@@ -865,7 +867,9 @@
     advance = el("#advance"),
     guide = el("#guide"),
     menuButton = el("#menu");
-  const choices = el("#choices"),
+  const slogan = el(".slogan"),
+    studioLine = el("#studio-line"),
+    choices = el("#choices"),
     story = el(".story"),
     back = el("#back"),
     about = el("#about");
@@ -893,6 +897,7 @@
       ),
     );
   let inkWidth = 754,
+    meadowOffset = 0,
     skyFade;
   function measure() {
     const surface = el(".painting");
@@ -923,14 +928,16 @@
         ? ideal
         : clamp(((clear - 13) * 2) / (1.14 * px), 490, ideal);
     const size = max(14, (inkWidth * px * 1.09) / 10.8);
-    // Keep clear of the header on small landscape screens.
+    // Keep the lettering, butterfly and highest jump aligned in the open sky.
+    meadowOffset = w / h <= 0.8 ? 0 : 42;
+    // Allow for the half-line rise when the studio subtitle appears.
     const y = max(
       h * 0.16,
-      (w / h <= 0.8 ? 0.51 : 0.5) * h - 294 * px,
-      clear < size * 5.4 + 8 ? ceiling + size * 0.6 + 6 : 0,
+      (w / h <= 0.8 ? 0.51 : 0.5) * h - (294 - meadowOffset * 1.09) * px,
+      clear < size * 5.4 + 8 ? ceiling + size + 6 : 0,
     );
-    motto.style.setProperty("--ink-size", size + "px");
-    motto.style.setProperty("--ink-y", y + "px");
+    slogan.style.setProperty("--ink-size", size + "px");
+    slogan.style.setProperty("--ink-y", y + "px");
     const width = motto.offsetWidth;
     for (const letter of letters) {
       letter.center = (letter.offsetLeft + letter.offsetWidth / 2) / width;
@@ -967,11 +974,12 @@
       });
     }
     if (s !== 0 || (ready && !animated) || sparse.matches || !auto) reveal(1.2);
-    motto.style.setProperty("--travel", sm(3.1, 4.32, at));
+    slogan.style.setProperty("--travel", sm(3.1, 4.32, at));
     frame.style.setProperty("--arrived", arrived);
     const inside = at >= 14.45;
     advance.hidden = inside;
     choices.hidden = arrived === 0 || !!room;
+    studioLine.hidden = choices.hidden;
     choices.inert = !inside;
     story.hidden = !room;
     frame.classList.toggle("focused", !!room);
