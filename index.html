@@ -53,7 +53,7 @@
       crossorigin
     />
     <link rel="stylesheet" href="/breeze/type.css" />
-    <link rel="stylesheet" href="/breeze/house.css?v=9" />
+    <link rel="stylesheet" href="/breeze/house.css?v=10" />
     <script defer src="/breeze/journey.js?v=7"></script>
   </head>
   <body>
@@ -142,7 +142,7 @@
           </div>
         </div>
       </section>
-      <section id="about" aria-labelledby="company" tabindex="-1">
+      <section id="about" aria-label="연혁과 연락처" tabindex="-1">
         <div class="history">
           <ol role="list" aria-label="연혁">
             <li>
@@ -173,11 +173,25 @@
           </ol>
         </div>
         <footer>
+          <div class="goodnight" aria-hidden="true">
+            <img
+              src="/media/cats.webp"
+              alt=""
+              width="768"
+              height="512"
+              loading="lazy"
+            />
+            <svg viewBox="0 0 200 100">
+              <path
+                d="M30 19q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9M46 11q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5M174 31q0 8 7 8-7 0-7 8 0-8-7-8 7 0 7-8"
+              />
+              <circle cx="163" cy="24" r="1.6" />
+            </svg>
+          </div>
           <div class="contact">
-            <h2 id="company">크림치즈하우스</h2>
-            <p>투자와 게임으로 세상을 더 풍요롭게 더 재미 있게</p>
+            <p>투자와 게임으로 <span>세상을 더 풍요롭게 더 재미 있게</span></p>
             <a href="mailto:contact@creamcheesehouse.com" id="email"
-              >contact@creamcheesehouse.com <i></i
+              >contact@creamcheesehouse.com <i aria-hidden="true"></i
             ></a>
           </div>
 

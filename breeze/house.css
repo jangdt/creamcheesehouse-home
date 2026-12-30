@@ -479,45 +479,6 @@ footer {
   width: min(100%, 1460px);
   margin-inline: auto;
 }
-.contact {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: 30px;
-  row-gap: 12px;
-}
-.contact h2 {
-  font-size: clamp(34px, 3vw, 52px);
-  letter-spacing: -0.045em;
-  line-height: 1.2;
-  font-weight: 760;
-}
-.contact p {
-  font-size: clamp(17px, 1.35vw, 23px);
-  letter-spacing: -0.025em;
-  font-weight: 450;
-  color: #d0ded6;
-  line-height: 1.5;
-}
-#email {
-  grid-column: 2;
-  grid-row: 1/3;
-  gap: 0.7em;
-  min-height: 46px;
-  font-size: clamp(20px, 1.6vw, 28px);
-  font-weight: 550;
-  letter-spacing: -0.015em;
-  padding-block: 0.52em;
-  border-bottom: 1px solid #fffbed73;
-  transition:
-    color 0.25s,
-    border-color 0.25s;
-}
-#email i {
-  transform: rotate(-45deg);
-  width: 1.05em;
-  margin-right: 0.12em;
-}
 .history {
   position: relative;
   isolation: isolate;
@@ -664,29 +625,103 @@ footer {
   letter-spacing: 0.01em;
 }
 footer {
-  padding-top: clamp(28px, 4svh, 64px);
-  border-top: 1px solid var(--rule);
-}
-.credits {
-  padding-block: clamp(18px, 2.75svh, 42px)
-    max(clamp(18px, 2.75svh, 42px), env(safe-area-inset-bottom));
-
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  text-align: center;
+  padding-bottom: max(clamp(25px, 4svh, 54px), env(safe-area-inset-bottom));
+}
+.goodnight {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  grid-column: 1/-1;
+  position: relative;
+  --pair: clamp(118px, min(13vw, 17.5svh), 200px);
+  background: radial-gradient(
+    ellipse closest-side at center 80%,
+    #d8ae5015,
+    transparent
+  );
+  background-size: calc(3 * var(--pair)) 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  margin-bottom: clamp(16px, 2.4svh, 32px);
+}
+.goodnight:before,
+.goodnight:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  margin-bottom: calc(var(--pair) * 0.064);
+  background: linear-gradient(90deg, #e1f8d91a, #ffcf7566);
+}
+.goodnight:after {
+  transform: scaleX(-1);
+}
+.goodnight img {
+  width: var(--pair);
+  height: auto;
+  margin-inline: calc(var(--pair) * 0.15);
+  filter: drop-shadow(0 6px 8px #03110950);
+}
+.goodnight svg {
+  position: absolute;
+  width: calc(var(--pair) * 1.34);
+  inset: auto 50% 0 auto;
+  transform: translateX(50%);
+  height: auto;
+  fill: var(--gold);
+  stroke: none;
+}
+.contact,
+.credits {
+  display: contents;
+}
+.contact p {
+  grid-column: 1/-1;
+  font-size: clamp(21px, 1.72vw, 32px);
+  line-height: 1.38;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  margin-bottom: 6px;
+}
+#email {
+  grid-column: 2;
+  grid-row: 3;
+  gap: 0.65em;
+  min-height: 46px;
+  font-size: clamp(18px, 1.35vw, 23px);
+  font-weight: 480;
+  letter-spacing: -0.01em;
+  color: #ffda96;
+  transition: color 0.24s;
+}
+#email i {
+  transform: rotate(-45deg);
+  width: 0.94em;
+  font-size: 0.86em;
 }
 footer small {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
   font:
-    700 clamp(22px, 1.65vw, 28px)/1.2 "Barlow Condensed",
+    700 clamp(19px, 1.42vw, 25px)/1.2 "Barlow Condensed",
     House,
     sans-serif;
   letter-spacing: 0.035em;
+  color: #bbd0c7;
 }
 .credits a {
-  font-size: clamp(19px, 1.3vw, 23px);
-  gap: 0.8em;
-  font-weight: 630;
-  min-height: 48px;
+  grid-column: 3;
+  grid-row: 3;
+  justify-self: end;
+  font-size: clamp(17px, 1.2vw, 21px);
+  font-weight: 550;
+  gap: 0.72em;
+  min-height: 46px;
+  color: #e2ece5;
 }
 .credits a span {
   display: grid;
@@ -713,8 +748,7 @@ footer small {
 }
 @media (hover: hover) {
   #email:hover {
-    color: var(--gold);
-    border-color: currentColor;
+    color: var(--paper);
   }
   #email:hover i {
     translate: 3px -3px;
@@ -739,6 +773,21 @@ footer small {
   #about {
     --gutter: 5vw;
   }
+  footer {
+    grid-template-columns: 1fr auto;
+  }
+  #email {
+    grid-column: 1/-1;
+    justify-self: center;
+    margin: 3px 0 19px;
+  }
+  .credits a,
+  footer small {
+    grid-row: 4;
+  }
+  .credits a {
+    grid-column: 2;
+  }
   .history {
     --inset: 2.5%;
   }
@@ -755,22 +804,24 @@ footer small {
   footer {
     width: min(100%, 580px);
   }
-  .contact {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: 9px;
+
+  footer {
+    padding-top: 22px;
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
   }
-  .contact h2 {
-    font-size: clamp(30px, 7vw, 38px);
+  .goodnight {
+    --pair: clamp(102px, 28vw, 140px);
   }
   .contact p {
-    font-size: clamp(16px, 4vw, 19px);
-    text-wrap: balance;
+    font-size: clamp(18px, 4.75vw, 22px);
+    line-height: 1.36;
+    margin: 0;
+  }
+  .contact p span {
+    display: block;
   }
   #email {
-    margin-top: 3px;
-    font-size: clamp(16px, 4.9vw, 22px);
+    font-size: clamp(16px, 4.3vw, 19px);
   }
   .history {
     --rise: clamp(80px, 24vw, 140px);
@@ -835,7 +886,7 @@ footer small {
     left: calc(var(--inset) + (100% - 2 * var(--inset)) * (1 - var(--step)));
   }
   footer small {
-    font-size: clamp(16px, 4.75vw, 22px);
+    font-size: clamp(16px, 4.45vw, 21px);
     letter-spacing: 0.015em;
   }
   .credits a {

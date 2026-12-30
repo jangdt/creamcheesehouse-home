@@ -55,18 +55,12 @@
     get(".launch").href = "https://" + code + ".creamcheesehouse.com/?src=home";
     get(".clock span").textContent = c.name;
 
-    get("nav a:first-child img").src = "/media/td-" + c.file + ".webp";
+    get("nav a:first-child img").src = "/media/" + c.file + ".webp";
     localTime();
   }
   markets.forEach(
     (btn) => (btn.onclick = () => changeMarket(btn.dataset.market)),
   );
-  // The existing investment detail page reads this once when it opens.
-  get("#today .primary").addEventListener("click", () => {
-    try {
-      sessionStorage.setItem("fromWindow", market);
-    } catch {}
-  });
 
   function show(index, updateURL = false) {
     current = (index + panels.length) % panels.length;
