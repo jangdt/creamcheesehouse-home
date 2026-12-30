@@ -125,3 +125,52 @@
  .games[data-game=legion] #synopsis{margin-top:.55em;font-size:clamp(14px,4.05vw,20px)}
  .chapterArt{justify-self:center;width:min(100%,46svh)}
 }
+
+/* Expedition choices use the same stills as the playable previews. */
+.games[data-game=odyssey] .scenes{
+ width:84%;max-width:1320px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:6%;
+ padding-block:clamp(40px,6svh,86px)
+}
+.games[data-game=odyssey] .sceneCopy{display:flex;flex-direction:column}
+.games[data-game=odyssey] .sceneCopy .dev{margin-bottom:1em;font-size:clamp(14px,1.12vw,19px)}
+.games[data-game=odyssey] .sceneCopy h2{font-size:clamp(26px,3.23vw,50px);font-weight:800}
+.games[data-game=odyssey] #synopsis{order:1;min-height:0;margin:.58em 0 0;max-width:none;font-size:clamp(16px,1.44vw,23px)}
+.games[data-game=odyssey] .sceneSelect{
+ order:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,1vw,16px);
+ margin-top:clamp(24px,2.6vw,42px);max-width:565px
+}
+.games[data-game=odyssey] .sceneSelect button{
+ display:flex;align-items:center;gap:.85em;padding:.43em .5em;min-height:50px;
+ color:#fff6ec;background:#382533;border:1px solid #ffecdb5c;border-radius:12px;
+ font-size:clamp(16px,1.4vw,23px);font-weight:700;
+ transition:background .18s,border-color .18s,transform .18s,color .18s
+}
+.games[data-game=odyssey] .sceneSelect span{
+ width:2.8em;flex:none;aspect-ratio:1;overflow:hidden;border-radius:7px;box-shadow:0 0 0 1px #180a1c33
+}
+.sceneSelect img{width:100%;height:100%;object-fit:cover}
+.sceneSelect [data-scene="0"] img{object-position:50% 0;transform:scale(1.8);transform-origin:63% 22%}
+.sceneSelect [data-scene="1"] img{transform:scale(1.45);transform-origin:51% 65%}
+.sceneSelect [data-scene="2"] img{object-position:50% 6%;transform:scale(1.65);transform-origin:46% 14%}
+.games[data-game=odyssey] .sceneSelect button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--night);font-weight:800}
+@media(hover:hover){
+ .games[data-game=odyssey] .sceneSelect button:hover{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+ .games[data-game=odyssey] .sceneSelect button[aria-pressed=false]:hover{background:#513347}
+}
+.games[data-game=odyssey] .sceneSelect button:active{transform:scale(.97)}
+.games[data-game=odyssey] .sceneSelect button:focus-visible{outline:3px solid white;outline-offset:3px}
+.games[data-game=odyssey] #sceneView button{width:min(100%,38svh,415px);aspect-ratio:9/16}
+.games[data-game=odyssey] #sceneView img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:12px}
+@media(prefers-reduced-motion:no-preference){
+ .games[data-game=odyssey] #sceneView img{animation:turnPage .24s var(--ease)}
+}
+@media(max-width:780px),(max-aspect-ratio:4/5){
+ .games[data-game=odyssey] .scenes{width:89%;max-width:510px;grid-template-columns:100%;gap:24px;padding:26px 0 36px}
+ .games[data-game=odyssey] .sceneCopy .dev{margin-bottom:10px}
+ .games[data-game=odyssey] .sceneCopy h2{font-size:clamp(22px,6.9vw,38px)}
+ .games[data-game=odyssey] #synopsis{font-size:clamp(14px,4.2vw,20px);margin-top:7px}
+ .games[data-game=odyssey] .sceneSelect{margin-top:20px;gap:9px}
+ .games[data-game=odyssey] .sceneSelect button{font-size:clamp(14px,4.15vw,20px);gap:.6em;padding:.38em}
+ .games[data-game=odyssey] .sceneSelect span{width:2.55em}
+ .games[data-game=odyssey] #sceneView button{width:min(100%,max(180px,28svh),355px)}
+}

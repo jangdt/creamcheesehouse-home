@@ -9,10 +9,10 @@ const games=[
  {key:'odyssey',genre:'군단 익스트랙션 RPG',name:'공주를 구하려다 오딧세이한 이야기',logo:'od-title.svg',thumb:'od-key.webp',
   line:'공주는 동쪽인데, 여긴 어디지?',detail:'공주를 구하러 나선 첫날, 네비가 지도를 거꾸로 들었다.<br>길을 잃은 세 친구 앞에 펼쳐진 무한 미궁.',
   gallery:[
-   ['감시탑 탈환','적의 감시탑을 빼앗으면 그곳이 탈출구가 됩니다. 보물이 더 남아 있어도 돌아갈 때를 정해야 합니다. 주인공이 쓰러지면 이번에 얻은 보물과 구출한 영웅을 모두 잃습니다.','od-tower','od-tower','던전을 더 돌까, 지금 탈출할까?'],
-   ['추격대','뒤에서 추격대가 따라붙습니다. 네 가지 진형을 바꿔 가며 군단을 좁은 길목으로 이끄세요. 뒤를 쫓던 적이 한곳에 몰리는 순간이 반격할 기회입니다.','od-chase','od-chase','좁은 길목이 반격의 기회'],
-   ['미궁의 왕','미궁의 왕이 내려찍을 자리에 붉은 칸이 나타납니다. 주인공만 빠져나가면 뒤따르던 동료들이 맞습니다. 군단의 폭까지 생각해 안전한 칸으로 이동하세요.','od-1','od-1','내 뒤에 있는 동료까지 피하려면?'],
-   ['불길 돌파','불길이 십자로 터지면 안전한 땅도 갈라집니다. 불이 솟기 전에 군단을 모아 빈틈으로 빠져나가고, 길이 열리면 다시 적을 에워싸세요.','od-blaze','od-2','흩어질 때와 뭉칠 때']
+   ['감시탑 탈환','감시탑을 빼앗으면 탈출구가 열려요.','od-tower','od-tower','더 챙길까, 지금 탈출할까?'],
+   ['추격대','추격대를 좁은 길목으로 유인하세요.','od-chase','od-chase','놈들이 모이면 반격!'],
+   ['미궁의 왕','동료들까지 붉은 칸 밖으로 이끄세요.','od-1','od-1','나만 피하면 안 돼!'],
+   ['불길 돌파','대열을 좁혀 불길 사이로 빠져나가세요.','od-blaze','od-2','불길이 갈라지는 순간']
   ]}
 ];
 const chapters=[
@@ -123,7 +123,10 @@ function chooseGame(i){
  $('.story').hidden=!i;
  $('.chapterArt').hidden=!!i;
  $('.sceneCopy .dev').textContent=i?g.genre+'　·　개발 중':g.name+'　·　개발 중';
- $('.sceneSelect').innerHTML=g.gallery.map(([n],i)=>`<button data-scene="${i}">${n}</button>`).join('');
+ $('.sceneSelect').innerHTML=g.gallery.map(([name,,poster],k)=>{
+  const thumb=i?`<span><img src="/media/${poster}.webp" loading="lazy" alt=""></span>`:'';
+  return `<button data-scene="${k}" aria-controls="synopsis sceneView">${thumb}${name}</button>`;
+ }).join('');
  $('.other').innerHTML=`<a href="#${next.key}">${next.name}</a><a href="#studio">두 작업실로</a>`;
  function still(k){
   const [label,text,img,movie,heading]=g.gallery[k];
@@ -149,9 +152,10 @@ function chooseGame(i){
  buttons.forEach((b,k)=>{
   b.onclick=()=>still(k);
   b.onkeydown=e=>{
-   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+   const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key];
+   if(!step||(!i&&Math.abs(step)>1))return;
    e.preventDefault();
-   const target=buttons[(k+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length];
+   const target=buttons[(k+step+buttons.length)%buttons.length];
    target.focus({preventScroll:true});target.click();
   };
  });
